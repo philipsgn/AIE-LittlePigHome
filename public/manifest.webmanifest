@@ -1,0 +1,25 @@
+{
+  "name": "Pig Pixel — Studying AI Engineer with AI Professor",
+  "short_name": "Pig Pixel",
+  "description": "Nền tảng học AI Engineer chuẩn Coursera (5 Courses, 82 Lessons, 938 Câu hỏi phỏng vấn) với giao diện Pixel Art 2.5D & Chế độ Focus Trời Mưa.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FDF0F4",
+  "theme_color": "#F48FB1",
+  "icons": [
+    {
+      "src": "./icons/pig-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/pig-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

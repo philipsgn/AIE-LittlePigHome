@@ -1,0 +1,173 @@
+{
+  "capstones": [
+    {
+      "id": "cap-1",
+      "level": "Beginner (Module 16)",
+      "title": "End-to-End Tabular ML Pipeline + FastAPI + Docker",
+      "stack": [
+        "Scikit-learn",
+        "XGBoost",
+        "SHAP",
+        "FastAPI",
+        "Docker"
+      ],
+      "description": "Xây dựng hệ thống dự đoán Churn/Credit Risk không rò rỉ dữ liệu bằng Sklearn ColumnTransformer Pipeline, giải thích bằng SHAP và đóng gói FastAPI + Multi-stage Dockerfile.",
+      "deliverables": [
+        "Pipeline tiền xử lý chuẩn chống Data Leakage",
+        "Xử lý Imbalanced Data bằng Class Weights / SMOTE",
+        "API endpoint /predict với Pydantic v2 validation & Dockerfile < 1GB"
+      ]
+    },
+    {
+      "id": "cap-2",
+      "level": "Intermediate (Module 17)",
+      "title": "Real-Time CV & Multimodal Inspection System",
+      "stack": [
+        "PyTorch",
+        "YOLOv8",
+        "ONNX Runtime",
+        "OpenCV",
+        "FastAPI"
+      ],
+      "description": "Hệ thống phát hiện lỗi sản phẩm thời gian thực trên băng chuyền: fine-tune YOLOv8, xuất sang ONNX FP16 giảm latency < 15ms/frame và giám sát Data Drift.",
+      "deliverables": [
+        "Fine-tune YOLOv8 trên custom dataset & tính mAP@0.5:0.95",
+        "Export ONNX Runtime tăng tốc inference 3x",
+        "Dashboard hiển thị bounding boxes & confidence threshold"
+      ]
+    },
+    {
+      "id": "cap-3",
+      "level": "Advanced (Module 18 & Ai-Engineering-Roadmap)",
+      "title": "Enterprise Hybrid GraphRAG + ReAct Agent Platform",
+      "stack": [
+        "vLLM",
+        "Qdrant",
+        "BM25",
+        "Cross-Encoder",
+        "LangGraph",
+        "RAGAS"
+      ],
+      "description": "Trợ lý AI doanh nghiệp với Hybrid Search (Dense + BM25 RRF), Reranking, Pre-filtering RBAC phân quyền, điều phối ReAct Agent gọi Tool có Idempotency Key và đánh giá tự động bằng RAGAS.",
+      "deliverables": [
+        "Hybrid Retrieval + RRF Fusion + BGE-Reranker",
+        "RBAC Pre-filtering trên Qdrant tránh Recall Collapse",
+        "Bộ test đánh giá tự động RAGAS (Faithfulness >= 0.9)"
+      ]
+    },
+    {
+      "id": "cap-4",
+      "level": "2027 Frontier (Reasoning & Voice)",
+      "title": "Sub-250ms Voice AI Agent hoặc Fine-tuned LoRA Reasoning Model",
+      "stack": [
+        "WebRTC",
+        "Silero VAD",
+        "Whisper",
+        "Unsloth LoRA",
+        "GRPO/DPO"
+      ],
+      "description": "Chọn 1 trong 2 hướng mũi nhọn 2027: (A) Voice Agent đàm thoại 2 chiều độ trễ dưới 250ms hỗ trợ ngắt lời Barge-in, hoặc (B) Fine-tune Qwen/Llama bằng QLoRA + DPO/GRPO cho tác vụ chuyên biệt.",
+      "deliverables": [
+        "Pipeline Streaming hoặc Notebook Fine-tune QLoRA 4-bit",
+        "Đo benchmark TTFT, TBT, VRAM footprint",
+        "Demo live + Tài liệu kiến trúc System Design"
+      ]
+    }
+  ],
+  "drills": [
+    {
+      "id": "drill-1",
+      "title": "Scaled Dot-Product Attention + Causal Mask (PyTorch/NumPy)",
+      "companies": [
+        "Anthropic",
+        "Google DeepMind",
+        "Amazon"
+      ],
+      "difficulty": "Core"
+    },
+    {
+      "id": "drill-2",
+      "title": "Multi-Head Attention -> Grouped-Query Attention (GQA)",
+      "companies": [
+        "DeepMind",
+        "Mistral AI",
+        "Alibaba"
+      ],
+      "difficulty": "Hard"
+    },
+    {
+      "id": "drill-3",
+      "title": "KV-Cache & Single-Step Autoregressive Decode",
+      "companies": [
+        "Moonshot AI",
+        "OpenAI"
+      ],
+      "difficulty": "Hard"
+    },
+    {
+      "id": "drill-4",
+      "title": "Byte Pair Encoding (BPE) Training & Encode from Scratch",
+      "companies": [
+        "Alibaba",
+        "Hugging Face"
+      ],
+      "difficulty": "Medium"
+    },
+    {
+      "id": "drill-5",
+      "title": "Top-k, Top-p (Nucleus) & Temperature Sampling",
+      "companies": [
+        "DeepMind",
+        "Apple"
+      ],
+      "difficulty": "Core"
+    },
+    {
+      "id": "drill-6",
+      "title": "Token-Bucket Rate Limiter (Local & Distributed Redis Lua)",
+      "companies": [
+        "Anthropic",
+        "OpenAI",
+        "xAI"
+      ],
+      "difficulty": "Medium"
+    },
+    {
+      "id": "drill-7",
+      "title": "Async Batch Processor với Semaphore, Retry Jitter & Error Isolation",
+      "companies": [
+        "Anthropic",
+        "Perplexity"
+      ],
+      "difficulty": "Medium"
+    },
+    {
+      "id": "drill-8",
+      "title": "Streaming SSE / JSON Chunk Boundary Parser",
+      "companies": [
+        "Cohere",
+        "OpenAI"
+      ],
+      "difficulty": "Medium"
+    },
+    {
+      "id": "drill-9",
+      "title": "Semantic Text Chunker với Overlap (không cắt ngang câu)",
+      "companies": [
+        "Harvey",
+        "Perplexity"
+      ],
+      "difficulty": "Core"
+    },
+    {
+      "id": "drill-10",
+      "title": "LRU Cache O(1) get/put với TTL Expiration",
+      "companies": [
+        "OpenAI",
+        "xAI",
+        "Alibaba"
+      ],
+      "difficulty": "Core"
+    }
+  ]
+}
