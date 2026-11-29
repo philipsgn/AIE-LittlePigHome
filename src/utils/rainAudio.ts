@@ -77,9 +77,66 @@ export class RainAudioEngine {
   private thunderTimer: number | null = null;
   private sources: AudioScheduledSourceNode[] = [];
   private onLightning: (() => void) | null = null;
+  private unlockHandler: (() => void) | null = null;
 
   public setLightningCallback(cb: (() => void) | null) {
     this.onLightning = cb;
+  }
+
+  private detachUnlockListeners() {
+    if (!this.unlockHandler) return;
+    window.removeEventListener('touchstart', this.unlockHandler);
+    window.removeEventListener('pointerdown', this.unlockHandler);
+    window.removeEventListener('click', this.unlockHandler);
+    this.unlockHandler = null;
+  }
+
+  /**
+   * Must be called inside a user gesture (tap/click) on iOS Safari & mobile Chrome
+   * to unlock AudioContext and bypass the iOS silent switch via audioSession.
+   */
+  public unlock() {
+    try {
+      const nav = navigator as Navigator & { audioSession?: { type: string } };
+      if (nav.audioSession && nav.audioSession.type !== 'playback') {
+        nav.audioSession.type = 'playback';
+      }
+    } catch {
+      // ignore if audioSession is unsupported
+    }
+
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+
+    if (!this.ctx) {
+      this.ctx = new AudioCtx();
+    }
+
+    if (this.ctx.state === 'suspended') {
+      this.ctx
+        .resume()
+        .then(() => {
+          if (this.ctx?.state === 'running') {
+            this.detachUnlockListeners();
+          }
+        })
+        .catch(() => {});
+    } else if (this.ctx.state === 'running') {
+      this.detachUnlockListeners();
+    }
+
+    // 1-sample silent buffer trick for iOS Safari Web Audio unlock
+    try {
+      const silentBuf = this.ctx.createBuffer(1, 1, 22050);
+      const src = this.ctx.createBufferSource();
+      src.buffer = silentBuf;
+      src.connect(this.ctx.destination);
+      src.start(0);
+    } catch {
+      // ignore
+    }
   }
 
   private createPinkNoiseBuffer(ctx: AudioContext, seconds = 6): AudioBuffer {
@@ -130,14 +187,16 @@ export class RainAudioEngine {
       return;
     }
 
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!this.ctx) {
-      this.ctx = new AudioCtx();
-    }
-    if (this.ctx.state === 'suspended') {
-      this.ctx.resume();
+    this.unlock();
+    if (!this.ctx) return;
+
+    if (this.ctx.state === 'suspended' && !this.unlockHandler) {
+      this.unlockHandler = () => {
+        this.unlock();
+      };
+      window.addEventListener('touchstart', this.unlockHandler, { passive: true });
+      window.addEventListener('pointerdown', this.unlockHandler, { passive: true });
+      window.addEventListener('click', this.unlockHandler, { passive: true });
     }
 
     const ctx = this.ctx;
@@ -360,6 +419,7 @@ export class RainAudioEngine {
 
   public stop() {
     this.isPlaying = false;
+    this.detachUnlockListeners();
     if (this.dropTimer) {
       clearTimeout(this.dropTimer);
       this.dropTimer = null;

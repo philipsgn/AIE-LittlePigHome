@@ -99,6 +99,7 @@ export const FocusOverlay: React.FC<FocusOverlayProps> = ({
   }, [timerRunning]);
 
   const handleSelectPreset = (p: (typeof PRESET_LIST)[number]) => {
+    rainEngineRef.current?.unlock();
     setPreset(p.id);
     setRainVol(p.rain);
     setWindVol(p.wind);
@@ -118,7 +119,15 @@ export const FocusOverlay: React.FC<FocusOverlayProps> = ({
   const isTabCompleted = completedTabs.includes(currentTab.id);
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#120E1E]">
+    <div
+      className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#120E1E]"
+      onTouchStart={() => {
+        if (audioOn) rainEngineRef.current?.unlock();
+      }}
+      onPointerDown={() => {
+        if (audioOn) rainEngineRef.current?.unlock();
+      }}
+    >
       {/* Background 2.5D Pixel Art Rainy Scene */}
       <RainySceneCanvas
         scene={scene}
@@ -219,7 +228,10 @@ export const FocusOverlay: React.FC<FocusOverlayProps> = ({
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => setAudioOn((a) => !a)}
+                onClick={() => {
+                  rainEngineRef.current?.unlock();
+                  setAudioOn((a) => !a);
+                }}
                 className={`pixel-btn font-pixel text-[9px] px-2 py-1 ${
                   audioOn ? 'bg-[#A6D8F0] text-[#3E2733]' : 'bg-[#2B2038] text-[#FCEEF3]'
                 }`}
