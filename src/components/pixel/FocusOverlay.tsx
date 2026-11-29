@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Lesson, LessonTab } from '../../types/data';
 import { RainySceneCanvas, ForegroundRainCanvas, RainSceneType } from './RainySceneCanvas';
-import { RainAudioEngine, RainPreset } from '../../utils/rainAudio';
+import { RainAudioEngine } from '../../utils/rainAudio';
 import { PigMascot, PigMood } from './PigMascot';
 import { MathText } from './MathText';
 import { CodeBlock } from './CodeBlock';
@@ -20,12 +20,9 @@ interface FocusOverlayProps {
   onClose: () => void;
 }
 
-const PRESET_LIST: { id: RainPreset; label: string; rain: number; wind: number; thunder: number; scene?: RainSceneType }[] = [
-  { id: 'drizzle', label: 'MƯA PHÙN', rain: 0.45, wind: 0.1, thunder: 0.0 },
-  { id: 'window', label: 'CỬA KÍNH', rain: 0.65, wind: 0.25, thunder: 0.0, scene: 'city' },
-  { id: 'forest', label: 'MƯA RỪNG', rain: 0.72, wind: 0.35, thunder: 0.15, scene: 'forest' },
-  { id: 'storm', label: 'GIÔNG BÃO', rain: 0.92, wind: 0.78, thunder: 0.8 },
-];
+const STORM_RAIN = 0.92;
+const STORM_WIND = 0.72;
+const STORM_THUNDER = 0.85;
 
 export const FocusOverlay: React.FC<FocusOverlayProps> = ({
   lesson,
@@ -41,14 +38,9 @@ export const FocusOverlay: React.FC<FocusOverlayProps> = ({
 }) => {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [scene, setScene] = useState<RainSceneType>('city');
-  const [preset, setPreset] = useState<RainPreset>('window');
   const [audioOn, setAudioOn] = useState(true);
-  const [rainVol, setRainVol] = useState(0.65);
-  const [windVol, setWindVol] = useState(0.25);
-  const [thunderVol, setThunderVol] = useState(0.0);
   const [lightningCount, setLightningCount] = useState(0);
   const [sceneryOnly, setSceneryOnly] = useState(false);
-  const [showMobileMixer, setShowMobileMixer] = useState(false);
 
   // Pomodoro 25:00
   const [secondsLeft, setSecondsLeft] = useState(25 * 60);
@@ -63,7 +55,7 @@ export const FocusOverlay: React.FC<FocusOverlayProps> = ({
     const engine = new RainAudioEngine();
     engine.setLightningCallback(() => setLightningCount((c) => c + 1));
     rainEngineRef.current = engine;
-    engine.start(rainVol, windVol, thunderVol, preset);
+    engine.start(STORM_RAIN, STORM_WIND, STORM_THUNDER, 'storm');
 
     return () => {
       engine.setLightningCallback(null);
@@ -76,19 +68,11 @@ export const FocusOverlay: React.FC<FocusOverlayProps> = ({
     const engine = rainEngineRef.current;
     if (!engine) return;
     if (audioOn) {
-      engine.start(rainVol, windVol, thunderVol, preset);
+      engine.start(STORM_RAIN, STORM_WIND, STORM_THUNDER, 'storm');
     } else {
       engine.stop();
     }
   }, [audioOn]);
-
-  useEffect(() => {
-    rainEngineRef.current?.setPreset(preset);
-  }, [preset]);
-
-  useEffect(() => {
-    rainEngineRef.current?.setMix(rainVol, windVol, thunderVol);
-  }, [rainVol, windVol, thunderVol]);
 
   useEffect(() => {
     if (!timerRunning) return;
@@ -97,16 +81,6 @@ export const FocusOverlay: React.FC<FocusOverlayProps> = ({
     }, 1000);
     return () => clearInterval(id);
   }, [timerRunning]);
-
-  const handleSelectPreset = (p: (typeof PRESET_LIST)[number]) => {
-    rainEngineRef.current?.unlock();
-    setPreset(p.id);
-    setRainVol(p.rain);
-    setWindVol(p.wind);
-    setThunderVol(p.thunder);
-    if (p.scene) setScene(p.scene);
-    if (!audioOn) setAudioOn(true);
-  };
 
   const mm = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
   const ss = String(secondsLeft % 60).padStart(2, '0');
@@ -131,167 +105,98 @@ export const FocusOverlay: React.FC<FocusOverlayProps> = ({
       {/* Background 2.5D Pixel Art Rainy Scene */}
       <RainySceneCanvas
         scene={scene}
-        rainIntensity={rainVol}
-        windStrength={windVol}
+        rainIntensity={STORM_RAIN}
+        windStrength={STORM_WIND}
         lightningCount={lightningCount}
       />
 
       {/* Foreground Raindrops floating softly OVER text & cards */}
-      <ForegroundRainCanvas rainIntensity={rainVol} windStrength={windVol} />
+      <ForegroundRainCanvas rainIntensity={STORM_RAIN} windStrength={STORM_WIND} />
 
-      {/* Top Focus HUD Bar */}
-      <div className="relative z-30 bg-[#160F21]/68 backdrop-blur-md border-b-2 border-[#F48FB1]/70 px-4 py-2 text-[#FCEEF3]">
-        <div className="max-w-6xl mx-auto space-y-2">
-          {/* Row 1: Scene + Pomodoro + Exit */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <div className="p-0.5 bg-[#FCE6B4] border-2 border-[#3E2733]">
-                <PigMascot mood={pigMood} size={32} />
-              </div>
-              <button
-                type="button"
-                onClick={() => setScene('city')}
-                className={`pixel-btn font-pixel text-[10px] px-2.5 py-1.5 ${
-                  scene === 'city' ? 'bg-[#F48FB1] text-[#3E2733]' : 'bg-[#2B2038] text-[#FCEEF3]'
-                }`}
-              >
-                SÀI GÒN CỔ MƯA
-              </button>
-              <button
-                type="button"
-                onClick={() => setScene('forest')}
-                className={`pixel-btn font-pixel text-[10px] px-2.5 py-1.5 ${
-                  scene === 'forest' ? 'bg-[#9CE0C2] text-[#3E2733]' : 'bg-[#2B2038] text-[#FCEEF3]'
-                }`}
-              >
-                RỪNG MƯA CABIN
-              </button>
+      {/* Minimalist 1-Row Focus HUD Bar */}
+      <div className="relative z-30 bg-[#160F21]/78 backdrop-blur-md border-b-2 border-[#F48FB1]/65 px-3 sm:px-4 py-2 text-[#FCEEF3]">
+        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <div className="p-0.5 bg-[#FCE6B4] border-2 border-[#3E2733]">
+              <PigMascot mood={pigMood} size={28} />
             </div>
-
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              <button
-                type="button"
-                onClick={() => setShowMobileMixer((m) => !m)}
-                className={`md:hidden pixel-btn font-pixel text-[9px] px-2 py-1.5 ${
-                  showMobileMixer ? 'bg-[#A6D8F0] text-[#3E2733]' : 'bg-[#2B2038] text-[#FCEEF3]'
-                }`}
-              >
-                MIXER
-              </button>
-
-              <div className="flex items-center gap-1.5 px-2 py-1 bg-[#140E1C] border-2 border-[#F48FB1]">
-                <span className="font-pixel text-xs text-[#FCE6B4]">
-                  {mm}:{ss}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setTimerRunning((r) => !r)}
-                  className="font-pixel text-[9px] px-1.5 py-0.5 bg-[#9CE0C2] text-[#3E2733] cursor-pointer"
-                >
-                  {timerRunning ? 'PAUSE' : 'PLAY'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTimerRunning(false);
-                    setSecondsLeft(25 * 60);
-                  }}
-                  className="font-pixel text-[9px] px-1.5 py-0.5 bg-[#2B2038] text-[#FCEEF3] cursor-pointer"
-                >
-                  RST
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setSceneryOnly((s) => !s)}
-                className="pixel-btn font-pixel text-[10px] px-3 py-1.5 bg-[#FCE6B4] text-[#3E2733]"
-              >
-                {sceneryOnly ? 'HIỆN BÀI HỌC' : 'CHỈ NGẮM MƯA'}
-              </button>
-              <button
-                type="button"
-                onClick={onClose}
-                className="pixel-btn font-pixel text-[10px] px-3 py-1.5 bg-[#E5738A] text-white"
-              >
-                THOÁT FOCUS
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                rainEngineRef.current?.unlock();
+                setScene('city');
+              }}
+              className={`pixel-btn font-pixel text-[9px] sm:text-[10px] px-2.5 py-1.5 ${
+                scene === 'city' ? 'bg-[#F48FB1] text-[#3E2733]' : 'bg-[#2B2038] text-[#FCEEF3]'
+              }`}
+            >
+              CỬA SỔ SÀI GÒN
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                rainEngineRef.current?.unlock();
+                setScene('forest');
+              }}
+              className={`pixel-btn font-pixel text-[9px] sm:text-[10px] px-2.5 py-1.5 ${
+                scene === 'forest' ? 'bg-[#9CE0C2] text-[#3E2733]' : 'bg-[#2B2038] text-[#FCEEF3]'
+              }`}
+            >
+              BAN CÔNG NÚI RỪNG
+            </button>
           </div>
 
-          {/* Row 2: 4 Rain Presets + 3-Channel Ambient Mixer (Collapsible on Mobile!) */}
-          <div
-            className={`${
-              showMobileMixer ? 'flex' : 'hidden md:flex'
-            } flex-wrap items-center justify-between gap-3 pt-1.5 border-t border-[#F48FB1]/30`}
-          >
-            <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                rainEngineRef.current?.unlock();
+                setAudioOn((a) => !a);
+              }}
+              className={`pixel-btn font-pixel text-[9px] sm:text-[10px] px-2.5 py-1.5 ${
+                audioOn ? 'bg-[#A6D8F0] text-[#3E2733]' : 'bg-[#2B2038] text-[#FCEEF3]'
+              }`}
+            >
+              {audioOn ? '🔊 BÃO: BẬT' : '🔇 BÃO: TẮT'}
+            </button>
+
+            <div className="flex items-center gap-1.5 px-2 py-1 bg-[#140E1C] border-2 border-[#F48FB1]">
+              <span className="font-pixel text-[11px] text-[#FCE6B4]">
+                {mm}:{ss}
+              </span>
+              <button
+                type="button"
+                onClick={() => setTimerRunning((r) => !r)}
+                className="font-pixel text-[9px] px-1.5 py-0.5 bg-[#9CE0C2] text-[#3E2733] cursor-pointer"
+              >
+                {timerRunning ? 'PAUSE' : 'PLAY'}
+              </button>
               <button
                 type="button"
                 onClick={() => {
-                  rainEngineRef.current?.unlock();
-                  setAudioOn((a) => !a);
+                  setTimerRunning(false);
+                  setSecondsLeft(25 * 60);
                 }}
-                className={`pixel-btn font-pixel text-[9px] px-2 py-1 ${
-                  audioOn ? 'bg-[#A6D8F0] text-[#3E2733]' : 'bg-[#2B2038] text-[#FCEEF3]'
-                }`}
+                className="font-pixel text-[9px] px-1.5 py-0.5 bg-[#2B2038] text-[#FCEEF3] cursor-pointer"
               >
-                {audioOn ? 'ÂM THANH: BẬT' : 'ÂM THANH: TẮT'}
+                RST
               </button>
-              {PRESET_LIST.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => handleSelectPreset(p)}
-                  className={`font-pixel text-[9px] px-2 py-1 border border-[#F48FB1]/60 cursor-pointer ${
-                    preset === p.id
-                      ? 'bg-[#FCE6B4] text-[#3E2733] font-bold'
-                      : 'bg-[#2B2038]/80 text-[#FCEEF3] hover:bg-[#3A2B4A]'
-                  }`}
-                >
-                  {p.label}
-                </button>
-              ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 text-[10px] font-pixel">
-              <label className="flex items-center gap-1.5">
-                <span className="text-[#A6D8F0]">MƯA</span>
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.05}
-                  value={rainVol}
-                  onChange={(e) => setRainVol(parseFloat(e.target.value))}
-                  className="w-16 accent-[#A6D8F0] cursor-pointer"
-                />
-              </label>
-              <label className="flex items-center gap-1.5">
-                <span className="text-[#9CE0C2]">GIÓ RÍT</span>
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.05}
-                  value={windVol}
-                  onChange={(e) => setWindVol(parseFloat(e.target.value))}
-                  className="w-16 accent-[#9CE0C2] cursor-pointer"
-                />
-              </label>
-              <label className="flex items-center gap-1.5">
-                <span className="text-[#FCE6B4]">GIÔNG SẤM</span>
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.05}
-                  value={thunderVol}
-                  onChange={(e) => setThunderVol(parseFloat(e.target.value))}
-                  className="w-16 accent-[#FCE6B4] cursor-pointer"
-                />
-              </label>
-            </div>
+            <button
+              type="button"
+              onClick={() => setSceneryOnly((s) => !s)}
+              className="pixel-btn font-pixel text-[9px] sm:text-[10px] px-2.5 py-1.5 bg-[#FCE6B4] text-[#3E2733]"
+            >
+              {sceneryOnly ? 'HIỆN BÀI' : 'NGẮM MƯA'}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="pixel-btn font-pixel text-[9px] sm:text-[10px] px-2.5 py-1.5 bg-[#E5738A] text-white"
+            >
+              THOÁT
+            </button>
           </div>
         </div>
       </div>

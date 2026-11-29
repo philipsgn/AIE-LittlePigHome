@@ -88,24 +88,50 @@ function drawPixelText(ctx: CanvasRenderingContext2D, text: string, startX: numb
   }
 }
 
-function generateBolt(startX: number): BoltSegment[] {
+type LightningKind = 'forked' | 'twin' | 'sheet';
+
+function generateBolt(startX: number, maxY = 125): BoltSegment[] {
   const segs: BoltSegment[] = [];
   let cx = startX;
   let cy = 0;
-  while (cy < 110) {
-    const nx = cx + Math.round((Math.random() - 0.5) * 26);
-    const ny = cy + 10 + Math.round(Math.random() * 12);
+  while (cy < maxY) {
+    const nx = cx + Math.round((Math.random() - 0.5) * 28);
+    const ny = cy + 9 + Math.round(Math.random() * 12);
     segs.push({ x1: cx, y1: cy, x2: nx, y2: ny });
-    // Branching fork
-    if (Math.random() > 0.55 && cy < 85) {
-      const bx = nx + Math.round((Math.random() - 0.5) * 32);
-      const by = ny + 14 + Math.round(Math.random() * 16);
+    // Primary & secondary branching forks
+    if (Math.random() > 0.45 && cy < maxY - 25) {
+      const bx = nx + Math.round((Math.random() - 0.5) * 38);
+      const by = ny + 14 + Math.round(Math.random() * 18);
       segs.push({ x1: nx, y1: ny, x2: bx, y2: by });
+      if (Math.random() > 0.55) {
+        segs.push({
+          x1: bx,
+          y1: by,
+          x2: bx + Math.round((Math.random() - 0.5) * 20),
+          y2: by + 10 + Math.round(Math.random() * 12),
+        });
+      }
     }
     cx = nx;
     cy = ny;
   }
   return segs;
+}
+
+function generateDiverseLightning(): { kind: LightningKind; segs: BoltSegment[] } {
+  const roll = Math.random();
+  if (roll < 0.4) {
+    return { kind: 'forked', segs: generateBolt(95 + Math.random() * 370, 130) };
+  }
+  if (roll < 0.75) {
+    const x1 = 90 + Math.random() * 180;
+    const x2 = 290 + Math.random() * 180;
+    return {
+      kind: 'twin',
+      segs: [...generateBolt(x1, 115), ...generateBolt(x2, 120)],
+    };
+  }
+  return { kind: 'sheet', segs: generateBolt(140 + Math.random() * 280, 75) };
 }
 
 export const RainySceneCanvas: React.FC<RainySceneCanvasProps> = ({
@@ -119,6 +145,7 @@ export const RainySceneCanvas: React.FC<RainySceneCanvasProps> = ({
   const windRef = useRef(windStrength);
   const flashAlphaRef = useRef(0);
   const boltSegsRef = useRef<BoltSegment[]>([]);
+  const boltKindRef = useRef<LightningKind>('forked');
 
   useEffect(() => {
     intensityRef.current = rainIntensity;
@@ -130,8 +157,10 @@ export const RainySceneCanvas: React.FC<RainySceneCanvasProps> = ({
 
   useEffect(() => {
     if (lightningCount > 0) {
-      flashAlphaRef.current = 0.78;
-      boltSegsRef.current = generateBolt(110 + Math.random() * 340);
+      const next = generateDiverseLightning();
+      flashAlphaRef.current = next.kind === 'sheet' ? 0.62 : 0.88;
+      boltKindRef.current = next.kind;
+      boltSegsRef.current = next.segs;
     }
   }, [lightningCount]);
 
@@ -187,6 +216,59 @@ export const RainySceneCanvas: React.FC<RainySceneCanvasProps> = ({
     let frame = 0;
     let animId = 0;
 
+    const drawStormCloudsAndLightning = (cloudColor: string, litColor: string) => {
+      // Rolling storm clouds across top sky
+      const drift = (frame * (0.18 + windRef.current * 0.35)) % W;
+      for (let i = -1; i < 8; i++) {
+        const cx = ((i * 92 + drift) % (W + 120)) - 60;
+        const cy = 8 + (i % 3) * 10;
+        ctx.fillStyle = flashAlphaRef.current > 0.2 ? litColor : cloudColor;
+        ctx.fillRect(Math.round(cx), cy, 78, 18);
+        ctx.fillRect(Math.round(cx + 12), cy - 6, 52, 8);
+        ctx.fillRect(Math.round(cx + 22), cy + 16, 44, 6);
+      }
+
+      // Diverse lightning bolt rendering (outer glow + crisp white core)
+      if (flashAlphaRef.current > 0.12 && boltSegsRef.current.length > 0) {
+        const alpha = Math.min(1, flashAlphaRef.current * 1.35);
+        ctx.save();
+        ctx.strokeStyle = `rgba(147, 197, 253, ${alpha * 0.55})`;
+        ctx.lineWidth = boltKindRef.current === 'forked' ? 4 : 3;
+        ctx.beginPath();
+        boltSegsRef.current.forEach((s) => {
+          ctx.moveTo(s.x1, s.y1);
+          ctx.lineTo(s.x2, s.y2);
+        });
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(240, 249, 255, ${alpha})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        boltSegsRef.current.forEach((s) => {
+          ctx.moveTo(s.x1, s.y1);
+          ctx.lineTo(s.x2, s.y2);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+    };
+
+    const drawWindowFrame = () => {
+      // Subtle high-rise apartment window mullions & sill framing the view
+      ctx.fillStyle = '#140E1C';
+      ctx.fillRect(0, 0, 10, H);
+      ctx.fillRect(W - 10, 0, 10, H);
+      ctx.fillRect(0, 0, W, 6);
+      // Thin center-side window dividers for depth
+      ctx.fillStyle = 'rgba(20, 14, 28, 0.68)';
+      ctx.fillRect(140, 6, 3, H - 6);
+      ctx.fillRect(420, 6, 3, H - 6);
+      // Warm interior highlight on sill edge
+      ctx.fillStyle = 'rgba(244, 143, 177, 0.25)';
+      ctx.fillRect(10, 6, 2, H - 6);
+      ctx.fillRect(W - 12, 6, 2, H - 6);
+    };
+
     const drawSaigonHighAngle = () => {
       // 1. Stormy Tropical Night Sky (y: 0..115)
       const skyBands = ['#0C0816', '#130E24', '#1B1433', '#241B42', '#2E2252'];
@@ -195,7 +277,7 @@ export const RainySceneCanvas: React.FC<RainySceneCanvasProps> = ({
         ctx.fillRect(0, idx * 24, W, 24);
       });
 
-      // Distant hazy Saigon skyline (looked at from high balcony!)
+      // Distant hazy Saigon skyline (looked at from high window!)
       const farTowers = [
         [8, 52, 24], [36, 70, 26], [68, 45, 22], [110, 62, 28], [148, 88, 22],
         [235, 76, 30], [275, 58, 24], [312, 92, 26], [350, 66, 28], [390, 82, 24],
@@ -205,6 +287,15 @@ export const RainySceneCanvas: React.FC<RainySceneCanvasProps> = ({
         const top = 115 - th;
         ctx.fillStyle = '#18122B';
         ctx.fillRect(tx, top, tw, th);
+        // Spire / antenna on tallest towers
+        if (th >= 88) {
+          ctx.fillStyle = '#2B2246';
+          ctx.fillRect(tx + Math.floor(tw / 2) - 1, top - 12, 2, 12);
+          if (frame % 40 < 20) {
+            ctx.fillStyle = '#FF4D88';
+            ctx.fillRect(tx + Math.floor(tw / 2) - 1, top - 14, 2, 2);
+          }
+        }
         // Tiny distant glowing apartment lights
         for (let wy = top + 6; wy < 108; wy += 7) {
           for (let wx = tx + 4; wx < tx + tw - 4; wx += 6) {
@@ -216,17 +307,7 @@ export const RainySceneCanvas: React.FC<RainySceneCanvasProps> = ({
         }
       });
 
-      // Branching Pixel Lightning Bolt in Sky
-      if (flashAlphaRef.current > 0.12 && boltSegsRef.current.length > 0) {
-        ctx.strokeStyle = `rgba(224, 242, 254, ${Math.min(1, flashAlphaRef.current * 1.3)})`;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        boltSegsRef.current.forEach((s) => {
-          ctx.moveTo(s.x1, s.y1);
-          ctx.lineTo(s.x2, s.y2);
-        });
-        ctx.stroke();
-      }
+      drawStormCloudsAndLightning('#151026', '#3B3561');
 
       // Distant Iconic Ben Thanh Clock Tower in center-left distance
       const btX = 182;
@@ -581,47 +662,67 @@ export const RainySceneCanvas: React.FC<RainySceneCanvasProps> = ({
       ctx.fillRect(10, 212, 8, 10);
       ctx.fillStyle = 'rgba(255, 224, 130, 0.14)';
       ctx.fillRect(0, 200, 48, 56);
+
+      drawWindowFrame();
     };
 
     const drawForest = () => {
-      const skyBands = ['#0B151A', '#112027', '#182C34', '#1F3841'];
+      // 1. Deep Misty Mountain Storm Sky
+      const skyBands = ['#091318', '#0F1E25', '#152A33', '#1C3641'];
       skyBands.forEach((c, idx) => {
         ctx.fillStyle = c;
-        ctx.fillRect(0, idx * 62, W, 62);
+        ctx.fillRect(0, idx * 60, W, 60);
       });
 
-      // Branching lightning in storm
-      if (flashAlphaRef.current > 0.12 && boltSegsRef.current.length > 0) {
-        ctx.strokeStyle = `rgba(224, 242, 254, ${Math.min(1, flashAlphaRef.current * 1.3)})`;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        boltSegsRef.current.forEach((s) => {
-          ctx.moveTo(s.x1, s.y1);
-          ctx.lineTo(s.x2, s.y2);
-        });
-        ctx.stroke();
-      }
+      drawStormCloudsAndLightning('#0D1A21', '#2B4C5E');
 
-      ctx.fillStyle = '#15272E';
-      for (let x = 0; x < W; x += 2) {
-        const mh = 65 + Math.floor(Math.sin(x * 0.02) * 22 + Math.cos(x * 0.05) * 14);
-        ctx.fillRect(x, H - 55 - mh, 2, mh);
-      }
+      // 2. 4 Parallax Mountain Ridges fading into valley mist
+      const ridges = [
+        { base: 145, amp1: 28, amp2: 14, freq1: 0.015, freq2: 0.04, color: '#1A313A' },
+        { base: 175, amp1: 24, amp2: 16, freq1: 0.022, freq2: 0.05, color: '#142830' },
+        { base: 205, amp1: 20, amp2: 12, freq1: 0.028, freq2: 0.06, color: '#0F2026' },
+      ];
+      ridges.forEach((r, rIdx) => {
+        ctx.fillStyle = r.color;
+        for (let x = 0; x < W; x += 2) {
+          const mh = Math.floor(
+            Math.sin(x * r.freq1 + rIdx * 1.4) * r.amp1 +
+              Math.cos(x * r.freq2 + rIdx) * r.amp2
+          );
+          const topY = r.base - Math.max(0, mh);
+          ctx.fillRect(x, topY, 2, H - topY);
+        }
+        // Soft valley mist band between ridges
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.06)';
+        ctx.fillRect(0, r.base - 4, W, 12);
+      });
 
-      const windAmp = 0.8 + windRef.current * 2.8;
-      for (let tx = 8; tx < W; tx += 22) {
-        const sway = Math.round(Math.sin(frame * (0.03 + windRef.current * 0.05) + tx) * windAmp);
-        const treeH = 78 + (tx % 28);
-        const baseY = H - 46;
-        ctx.fillStyle = '#132A25';
+      // 3. Distant Misty Waterfall on Mountain Cliff (left-center)
+      const wfX = 148;
+      for (let wy = 136; wy < 218; wy += 4) {
+        const shimmer = ((wy + frame) % 12) < 6;
+        ctx.fillStyle = shimmer ? 'rgba(224, 242, 254, 0.45)' : 'rgba(147, 197, 253, 0.28)';
+        ctx.fillRect(wfX + ((wy % 8) === 0 ? 1 : 0), wy, 7, 3);
+      }
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.22)';
+      ctx.fillRect(wfX - 8, 214, 24, 6);
+
+      // 4. Dense Wind-Swaying Pine Forest across the Valley
+      const windAmp = 1.0 + windRef.current * 3.2;
+      for (let tx = 6; tx < W; tx += 18) {
+        const sway = Math.round(Math.sin(frame * (0.035 + windRef.current * 0.05) + tx) * windAmp);
+        const treeH = 68 + (tx % 32);
+        const baseY = H - 52;
+        ctx.fillStyle = tx % 36 === 0 ? '#112923' : '#0D211C';
         for (let row = 0; row < treeH; row += 4) {
-          const halfW = Math.max(1, Math.floor((row / treeH) * 16));
+          const halfW = Math.max(1, Math.floor((row / treeH) * 14));
           ctx.fillRect(tx - halfW + sway, baseY - treeH + row, halfW * 2, 4);
         }
       }
 
-      const cx = 330;
-      const cy = H - 108;
+      // 5. Cozy Mountain Cabin nestled in the Forest (mid-right)
+      const cx = 342;
+      const cy = H - 114;
       ctx.fillStyle = '#4A2E2B';
       for (let r = 0; r < 24; r++) {
         ctx.fillRect(cx - 6 + r, cy - 24 + r, 82 - r * 2, 2);
@@ -629,9 +730,9 @@ export const RainySceneCanvas: React.FC<RainySceneCanvasProps> = ({
       ctx.fillStyle = '#5C3D4E';
       ctx.fillRect(cx + 50, cy - 28, 10, 20);
       smokePuffs.forEach((sp, idx) => {
-        const sy = cy - 30 - ((frame * 0.4 + sp.life) % 58);
-        const sx = cx + 52 + Math.round(Math.sin((frame + idx * 10) * 0.05) * (3 + windRef.current * 9));
-        ctx.fillStyle = 'rgba(255, 248, 250, 0.30)';
+        const sy = cy - 30 - ((frame * 0.45 + sp.life) % 62);
+        const sx = cx + 52 + Math.round(Math.sin((frame + idx * 10) * 0.05) * (3 + windRef.current * 10));
+        ctx.fillStyle = 'rgba(255, 248, 250, 0.34)';
         ctx.fillRect(sx, sy, 6, 4);
       });
 
@@ -640,30 +741,35 @@ export const RainySceneCanvas: React.FC<RainySceneCanvasProps> = ({
       ctx.fillStyle = '#4F3128';
       ctx.fillRect(cx + 70, cy + 4, 14, 52);
 
+      // Warm cabin window glow
       ctx.fillStyle = '#FCE6B4';
       ctx.fillRect(cx + 14, cy + 16, 20, 16);
       ctx.fillStyle = '#FF9EBB';
       ctx.fillRect(cx + 20, cy + 22, 8, 8);
+      ctx.fillStyle = 'rgba(252, 230, 180, 0.16)';
+      ctx.fillRect(cx + 6, cy + 10, 36, 28);
       ctx.fillStyle = '#3E2733';
       ctx.fillRect(cx + 44, cy + 22, 14, 34);
 
-      ctx.fillStyle = '#0B1815';
-      ctx.fillRect(0, H - 52, W, 52);
-      ctx.fillStyle = '#12292E';
-      ctx.fillRect(0, H - 36, W, 24);
+      // 6. Mountain Lake & Rain Ripples
+      ctx.fillStyle = '#091518';
+      ctx.fillRect(0, H - 56, W, 56);
+      ctx.fillStyle = '#122B31';
+      ctx.fillRect(0, H - 48, W, 24);
       for (let i = 0; i < 24; i++) {
         const sx = (i * 25 + (frame >> 1)) % W;
         ctx.fillStyle = 'rgba(166, 216, 240, 0.25)';
-        ctx.fillRect(sx, H - 30 + (i % 3) * 6, 14, 2);
+        ctx.fillRect(sx, H - 42 + (i % 3) * 5, 14, 2);
       }
 
-      [18, 76, 485, 535].forEach((tx, idx) => {
+      // 7. Foreground Pine Silhouettes + Fireflies
+      [22, 74, 492, 536].forEach((tx, idx) => {
         const sway = Math.round(Math.sin(frame * (0.04 + windRef.current * 0.05) + idx) * windAmp);
-        const treeH = 128;
-        const baseY = H - 18;
-        ctx.fillStyle = '#0C1E1A';
+        const treeH = 112;
+        const baseY = H - 24;
+        ctx.fillStyle = '#091815';
         for (let row = 0; row < treeH; row += 4) {
-          const halfW = Math.max(1, Math.floor((row / treeH) * 22));
+          const halfW = Math.max(1, Math.floor((row / treeH) * 20));
           ctx.fillRect(tx - halfW + sway, baseY - treeH + row, halfW * 2, 4);
         }
       });
@@ -676,6 +782,42 @@ export const RainySceneCanvas: React.FC<RainySceneCanvasProps> = ({
           ctx.fillRect(Math.round(fx), Math.round(fy), 2, 2);
         }
       });
+
+      // 8. Cozy Wooden Balcony Framing + Hanging Lantern + Piggy Mascot
+      ctx.fillStyle = '#2B1B17';
+      ctx.fillRect(0, H - 22, W, 22);
+      ctx.fillStyle = '#4A312A';
+      ctx.fillRect(0, H - 26, W, 4);
+      for (let bx = 10; bx < W; bx += 22) {
+        ctx.fillStyle = '#3E2723';
+        ctx.fillRect(bx, H - 22, 3, 22);
+      }
+      // Hanging warm lantern on left balcony post
+      ctx.fillStyle = '#2B1B17';
+      ctx.fillRect(0, 0, 12, H);
+      ctx.fillRect(W - 12, 0, 12, H);
+      const lanternSway = Math.round(Math.sin(frame * 0.06) * (1 + windRef.current * 2));
+      ctx.fillStyle = '#5D4037';
+      ctx.fillRect(12, 38, 16, 3);
+      ctx.fillStyle = '#FCE6B4';
+      ctx.fillRect(22 + lanternSway, 41, 8, 10);
+      ctx.fillStyle = 'rgba(252, 230, 180, 0.16)';
+      ctx.fillRect(12 + lanternSway, 34, 28, 26);
+
+      // Little PixelPig on the mountain balcony
+      const px = 468;
+      const py = H - 36;
+      const pigBob = Math.sin(frame * 0.08) > 0 ? 0 : -1;
+      ctx.fillStyle = '#FF8FB3';
+      ctx.fillRect(px, py + pigBob, 12, 9);
+      ctx.fillStyle = '#FF6B9D';
+      ctx.fillRect(px + 1, py - 2 + pigBob, 3, 2);
+      ctx.fillRect(px + 8, py - 2 + pigBob, 3, 2);
+      ctx.fillStyle = '#1A1423';
+      ctx.fillRect(px + 2, py + 3 + pigBob, 2, 2);
+      ctx.fillRect(px + 8, py + 3 + pigBob, 2, 2);
+      ctx.fillStyle = '#FF5C93';
+      ctx.fillRect(px + 4, py + 5 + pigBob, 4, 3);
     };
 
     const render = () => {

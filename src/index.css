@@ -26,13 +26,13 @@
   --surface: #231926;
   --surface-alt: #2F2133;
   --ink: #FCEEF3;
-  --ink-muted: #C2A3B0;
+  --ink-muted: #D2B5C2;
   --pig-pink: #E87EA1;
   --pig-pink-dark: #F4A6C1;
-  --butter: #E8C97E;
-  --mint: #6BC4A6;
-  --sky: #72B6D9;
-  --danger: #E86A82;
+  --butter: #F5D78E;
+  --mint: #7CE0BC;
+  --sky: #85C7EB;
+  --danger: #F07B93;
   --code-bg: #120D14;
   --code-ink: #A7F3D0;
   --shadow-25d: 3px 3px 0px #8E4A65;
@@ -62,32 +62,54 @@ body {
   font-family: 'JetBrains Mono', Consolas, monospace;
 }
 
-.pixel-box {
-  background-color: var(--surface);
-  border: 2px solid var(--ink);
-  box-shadow: var(--shadow-25d);
-}
+@layer components {
+  .pixel-box {
+    background-color: var(--surface);
+    border: 2px solid var(--ink);
+    box-shadow: var(--shadow-25d);
+  }
 
-.pixel-box-sm {
-  background-color: var(--surface);
-  border: 2px solid var(--ink);
-  box-shadow: var(--shadow-25d-sm);
-}
+  .pixel-box-sm {
+    background-color: var(--surface);
+    border: 2px solid var(--ink);
+    box-shadow: var(--shadow-25d-sm);
+  }
 
-.pixel-code-box {
-  background-color: #1E1620;
-  color: #F8EEF2;
-  border: 2px solid var(--ink);
-  box-shadow: var(--shadow-25d-sm);
-}
+  .pixel-code-box {
+    background-color: #1E1620;
+    color: #F8EEF2;
+    border: 2px solid var(--ink);
+    box-shadow: var(--shadow-25d-sm);
+  }
 
-.focus-glass-box {
-  background-color: rgba(20, 14, 30, 0.56);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  color: #FCEEF3;
-  border: 2px solid rgba(244, 143, 177, 0.65);
-  box-shadow: 4px 4px 0px rgba(10, 6, 18, 0.7);
+  .focus-glass-box {
+    background-color: rgba(18, 12, 28, 0.74);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #FCEEF3;
+    border: 2px solid rgba(244, 143, 177, 0.58);
+    box-shadow: 4px 4px 0px rgba(10, 6, 18, 0.75);
+  }
+
+  .pixel-btn {
+    border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0px #D495AA;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+    cursor: pointer;
+  }
+
+  .dark .pixel-btn {
+    box-shadow: 3px 3px 0px #8E4A65;
+  }
+
+  .pixel-btn:hover {
+    transform: translate(-1px, -1px);
+  }
+
+  .pixel-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px #D495AA;
+  }
 }
 
 .focus-glass-box code {
@@ -126,26 +148,6 @@ body {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
-}
-
-.pixel-btn {
-  border: 2px solid var(--ink);
-  box-shadow: 3px 3px 0px #D495AA;
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
-  cursor: pointer;
-}
-
-.dark .pixel-btn {
-  box-shadow: 3px 3px 0px #8E4A65;
-}
-
-.pixel-btn:hover {
-  transform: translate(-1px, -1px);
-}
-
-.pixel-btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0px #D495AA;
 }
 
 @keyframes pigBounce {

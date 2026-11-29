@@ -226,9 +226,9 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setFocusMode(true)}
-                  className="pixel-btn font-pixel text-[10px] px-3 py-1.5 bg-[#3E2733] text-[#FCE6B4]"
+                  className="pixel-btn font-pixel text-[10px] px-3 py-1.5 bg-[#3E2733] dark:bg-[#F48FB1] text-[#FCE6B4] dark:text-[#1A131C]"
                 >
-                  FOCUS ON (TRỜI MƯA)
+                  FOCUS (TRỜI MƯA)
                 </button>
                 <button
                   type="button"
