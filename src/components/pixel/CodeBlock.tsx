@@ -60,14 +60,14 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ code, output, index = 0 })
 
   return (
     <div className="pixel-code-box overflow-hidden">
-      <div className="flex items-center justify-between px-3 py-1.5 bg-[#3E2733] text-[#FFF8FA] border-b-2 border-[#3E2733]">
-        <span className="font-pixel text-[10px] tracking-wider">
+      <div className="flex items-center justify-between px-3 py-1.5 bg-[#241B29] text-[#F8ECF1] border-b border-[#33263A]">
+        <span className="font-pixel text-[10px] tracking-wider text-[#F7AFC8]">
           CODE LAB #{index + 1}
         </span>
         <button
           type="button"
           onClick={handleCopy}
-          className="font-pixel text-[10px] px-2 py-0.5 bg-[#FCE6B4] text-[#3E2733] border border-[#3E2733] cursor-pointer hover:bg-[#9CE0C2]"
+          className="font-pixel text-[9px] px-2 py-0.5 bg-[#2F2133] text-[#F8ECF1] border border-[#4D3856] hover:border-[#F48FB1] cursor-pointer transition-colors"
         >
           {copied ? 'COPIED!' : 'COPY'}
         </button>
@@ -80,7 +80,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ code, output, index = 0 })
         </code>
       </pre>
       {output && (
-        <div className="border-t-2 border-[#523947] bg-[#140E16] px-4 py-2.5 text-[11px] font-mono-code text-[#9CE0C2] whitespace-pre-wrap">
+        <div className="border-t border-[#33263A] bg-[#140E16] px-4 py-2.5 text-[11px] font-mono-code text-[#A7F3D0] whitespace-pre-wrap">
           <div className="font-pixel text-[9px] text-[#FCE6B4] mb-1">EXPECTED OUTPUT:</div>
           {output}
         </div>

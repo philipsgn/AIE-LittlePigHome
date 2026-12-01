@@ -21,6 +21,9 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
   onPigReact,
 }) => {
   const [selectedPhaseId, setSelectedPhaseId] = useState<string>(data.phases[0].id);
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState<boolean>(false);
+
   const lessonsInPhase = useMemo(
     () => data.lessons.filter((l) => l.phaseId === selectedPhaseId),
     [data.lessons, selectedPhaseId]
@@ -31,6 +34,12 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
     const found = lessonsInPhase.find((l) => l.id === selectedLessonId);
     return found || lessonsInPhase[0];
   }, [lessonsInPhase, selectedLessonId]);
+
+  const currentPhaseIndex = useMemo(
+    () => Math.max(0, data.phases.findIndex((p) => p.id === selectedPhaseId)),
+    [data.phases, selectedPhaseId]
+  );
+  const currentPhase = data.phases[currentPhaseIndex] || data.phases[0];
 
   const [selectedTabIndex, setSelectedTabIndex] = useState<number>(0);
   const [focusMode, setFocusMode] = useState<boolean>(false);
@@ -66,7 +75,7 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
 
   const handleCompleteAndAdvance = () => {
     onToggleCompleteTab(currentTab.id);
-    if (isTabCompleted) return; // Only auto-advance when marking complete, not when unchecking
+    if (isTabCompleted) return;
 
     const nextCompleted = [...completedTabs, currentTab.id];
     const target = findNextTargetAfterCompletion(
@@ -106,364 +115,401 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
   const hasPrev = !!findAdjacentLesson(data, currentLesson.id, selectedTabIndex, 'prev');
   const hasNext = !!findAdjacentLesson(data, currentLesson.id, selectedTabIndex, 'next');
 
-  return (
-    <div className="space-y-4 sm:space-y-6">
-      {/* Course Map Bar (Horizontal scroll strip on Mobile, 5-col Grid on Desktop) */}
-      <div className="flex overflow-x-auto no-scrollbar gap-2.5 pb-1 lg:grid lg:grid-cols-5 lg:gap-3 lg:pb-0">
-        {data.phases.map((phase) => {
-          const phaseTabs = data.lessons
-            .filter((l) => l.phaseId === phase.id)
-            .flatMap((l) => l.tabs.map((t) => t.id));
-          const doneCount = phaseTabs.filter((id) => completedTabs.includes(id)).length;
-          const isActive = phase.id === selectedPhaseId;
+  const renderCourseModuleTree = (onLessonPicked?: () => void) => (
+    <div className="space-y-1.5">
+      <div className="font-pixel text-[10px] text-[var(--ink-muted)] tracking-wider pb-2 border-b border-[var(--border)]">
+        MỤC LỤC KHÓA HỌC
+      </div>
+      {data.phases.map((phase, idx) => {
+        const isPhaseSelected = phase.id === selectedPhaseId;
+        const phaseLessons = data.lessons.filter((l) => l.phaseId === phase.id);
+        const phaseTabs = phaseLessons.flatMap((l) => l.tabs.map((t) => t.id));
+        const doneCount = phaseTabs.filter((id) => completedTabs.includes(id)).length;
+        const shortName = phase.name.replace(/^Course \d+:\s*/i, '');
 
-          return (
+        return (
+          <div key={phase.id} className="space-y-0.5">
             <button
-              key={phase.id}
               type="button"
               onClick={() => handleSelectPhase(phase.id)}
-              className={`pixel-btn p-2.5 sm:p-3 text-left transition min-w-[160px] shrink-0 lg:min-w-0 ${
-                isActive
-                  ? 'bg-[var(--butter)] text-[#3E2733]'
-                  : 'bg-[var(--surface)] text-[var(--ink)]'
+              className={`w-full text-left px-2 py-2 flex items-start justify-between gap-2 text-xs transition-colors cursor-pointer ${
+                isPhaseSelected
+                  ? 'bg-[var(--surface-alt)] text-[var(--ink)] font-semibold'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-alt)]/40'
               }`}
             >
-              <div className="flex items-center justify-between gap-1 mb-1">
-                <span
-                  className="font-pixel text-[10px] px-1.5 py-0.5 border border-[#3E2733] text-[#3E2733]"
-                  style={{ backgroundColor: phase.color }}
-                >
-                  {phase.badge}
+              <span className="leading-snug">
+                <span className="font-pixel text-[9px] text-[var(--pig-pink-dark)] mr-1.5">
+                  C{idx + 1}
                 </span>
-                <span className="font-pixel text-[10px]">
-                  {doneCount}/{phaseTabs.length}
-                </span>
-              </div>
-              <div className="text-xs font-bold leading-snug line-clamp-2">
-                {phase.name.replace(/^Course \d+:\s*/i, '')}
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Mobile Compact Module Dropdown (replaces tall sidebar on phones) */}
-      <div className="lg:hidden pixel-box-sm p-3 bg-[var(--surface)]">
-        <label className="font-pixel text-[10px] block mb-1.5 text-[var(--pig-pink-dark)]">
-          CHỌN MODULE TRONG COURSE:
-        </label>
-        <select
-          value={currentLesson.id}
-          onChange={(e) => handleSelectLesson(e.target.value)}
-          className="w-full px-2.5 py-2 text-xs font-bold bg-[var(--bg)] border-2 border-[var(--ink)] outline-none"
-        >
-          {lessonsInPhase.map((lesson) => {
-            const done = lesson.tabs.filter((t) => completedTabs.includes(t.id)).length;
-            return (
-              <option key={lesson.id} value={lesson.id}>
-                {lesson.modulesCovered} ({done}/{lesson.tabs.length}) — {lesson.title}
-              </option>
-            );
-          })}
-        </select>
-      </div>
-
-      {/* Main Split: Module Selector (Desktop) + Deep Lesson Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Sidebar: Modules in Course (Desktop Only) */}
-        <aside className="hidden lg:block lg:col-span-3 space-y-3">
-          <div className="pixel-box p-3">
-            <div className="font-pixel text-[11px] mb-3 pb-2 border-b-2 border-[var(--ink)]">
-              DANH SÁCH MODULE
-            </div>
-            <div className="space-y-2">
-              {lessonsInPhase.map((lesson) => {
-                const active = lesson.id === currentLesson.id;
-                const done = lesson.tabs.filter((t) => completedTabs.includes(t.id)).length;
-                return (
-                  <button
-                    key={lesson.id}
-                    type="button"
-                    onClick={() => handleSelectLesson(lesson.id)}
-                    className={`w-full text-left p-2.5 border-2 border-[var(--ink)] cursor-pointer transition ${
-                      active
-                        ? 'bg-[var(--pig-pink)] text-[#3E2733] shadow-[3px_3px_0_#D495AA]'
-                        : 'bg-[var(--surface-alt)] text-[var(--ink)] hover:bg-[var(--butter)] hover:text-[#3E2733]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between text-[10px] font-pixel mb-1">
-                      <span>{lesson.modulesCovered}</span>
-                      <span>
-                        {done}/{lesson.tabs.length}
-                      </span>
-                    </div>
-                    <div className="text-xs font-bold leading-snug">{lesson.title}</div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="pixel-box-sm p-3 bg-[var(--surface-alt)] text-xs">
-            <div className="font-pixel text-[10px] text-[var(--pig-pink-dark)] mb-1">
-              PHƯƠNG PHÁP HỌC COURSERA
-            </div>
-            <p className="text-[11px] text-[var(--ink)] leading-relaxed">
-              Đọc <strong>1. Lý thuyết</strong> → Xem <strong>2. Ví dụ & Dẫn chứng</strong> → Tra <strong>3. Cheat Sheet</strong> → Chạy <strong>4. Code Lab</strong> → Làm <strong>5. Quiz</strong>.
-            </p>
-          </div>
-        </aside>
-
-        {/* Right Workspace: Lesson Tabs & 6-Part Content */}
-        <section className="lg:col-span-9 space-y-5 min-w-0">
-          {/* Module Banner */}
-          <div className="pixel-box p-4 bg-[var(--surface)]">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-              <span className="font-pixel text-[10px] px-2 py-0.5 bg-[var(--sky)] text-[#3E2733] border border-[#3E2733]">
-                {currentLesson.modulesCovered}
+                {shortName}
               </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setFocusMode(true)}
-                  className="pixel-btn font-pixel text-[10px] px-3 py-1.5 bg-[#3E2733] dark:bg-[#F48FB1] text-[#FCE6B4] dark:text-[#1A131C]"
-                >
-                  FOCUS (TRỜI MƯA)
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCompleteAndAdvance}
-                  className={`pixel-btn font-pixel text-[10px] px-3 py-1.5 ${
-                    isTabCompleted
-                      ? 'bg-[var(--mint)] text-[#3E2733]'
-                      : 'bg-[var(--butter)] text-[#3E2733]'
-                  }`}
-                >
-                  {isTabCompleted ? 'ĐÃ HOÀN THÀNH ✓' : 'HOÀN THÀNH & TIẾP TỤC (+100 XP)'}
-                </button>
-              </div>
-            </div>
-            <h2 className="text-lg font-bold mt-1">{currentLesson.title}</h2>
-            <p className="text-xs text-[var(--ink-muted)] mt-0.5">{currentLesson.subtitle}</p>
+              <span className="font-mono text-[10px] text-[var(--ink-muted)] shrink-0 mt-0.5">
+                {doneCount}/{phaseTabs.length}
+              </span>
+            </button>
 
-            {/* Sub-Tabs Bar (Lesson 1, Lesson 2...) */}
-            <div className="flex flex-wrap gap-2 mt-4 pt-3 border-t-2 border-[var(--ink)]">
-              {currentLesson.tabs.map((tab, idx) => {
-                const active = idx === selectedTabIndex;
-                const done = completedTabs.includes(tab.id);
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setSelectedTabIndex(idx)}
-                    className={`pixel-btn text-xs font-semibold px-3 py-1.5 flex items-center gap-1.5 ${
-                      active
-                        ? 'bg-[var(--ink)] text-[var(--bg)]'
-                        : 'bg-[var(--surface)] text-[var(--ink)]'
-                    }`}
-                  >
-                    {done && <span className="text-[var(--mint)] font-bold">✓</span>}
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* 0. Purpose (Why This Matters) */}
-          {currentTab.purpose && (
-            <div className="pixel-box p-4 bg-[var(--butter)] text-[#3E2733]">
-              <div className="font-pixel text-[11px] text-[#3E2733] mb-1.5">
-                0. MỤC ĐÍCH GIAI ĐOẠN & LÝ THUYẾT (WHY THIS MATTERS)
-              </div>
-              <div className="text-xs sm:text-sm leading-relaxed">
-                <MathText html={currentTab.purpose} />
-              </div>
-            </div>
-          )}
-
-          {/* 1. Deep Theory */}
-          {currentTab.theory && (
-            <div className="pixel-box p-4 bg-[var(--surface-alt)]">
-              <div className="font-pixel text-[11px] text-[var(--pig-pink-dark)] mb-2">
-                1. LÝ THUYẾT CỐT LÕI & CƠ CHẾ HOẠT ĐỘNG
-              </div>
-              <div className="text-sm leading-relaxed space-y-2">
-                <MathText html={currentTab.theory} />
-              </div>
-            </div>
-          )}
-
-          {/* 2. Concrete Example & Evidence */}
-          {(currentTab.example || currentTab.evidence) && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {currentTab.example && (
-                <div className="pixel-box-sm p-4 bg-[var(--surface)]">
-                  <div className="font-pixel text-[10px] text-[var(--pig-pink-dark)] mb-2">
-                    2A. VÍ DỤ MINH HỌA CỤ THỂ
-                  </div>
-                  <div className="text-xs leading-relaxed">
-                    <MathText html={currentTab.example} />
-                  </div>
-                </div>
-              )}
-              {currentTab.evidence && (
-                <div className="pixel-box-sm p-4 bg-[var(--surface)]">
-                  <div className="font-pixel text-[10px] text-[var(--pig-pink-dark)] mb-2">
-                    2B. DẪN CHỨNG & BENCHMARK THỰC TẾ
-                  </div>
-                  <div className="text-xs leading-relaxed">
-                    <MathText html={currentTab.evidence} />
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* 3. Cheat Sheet Table */}
-          {currentTab.tableRows.length > 0 && (
-            <div className="pixel-box p-4">
-              <div className="font-pixel text-[11px] text-[var(--pig-pink-dark)] mb-3">
-                3. BẢNG TRA CỨU TẬN GỐC (CHEAT SHEET & BẪY PHỎNG VẤN)
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs text-left border-collapse pixel-table">
-                  {currentTab.tableHeaders.length > 0 && (
-                    <thead>
-                      <tr>
-                        {currentTab.tableHeaders.map((h, i) => (
-                          <th key={i}>{h}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                  )}
-                  <tbody>
-                    {currentTab.tableRows.map((row, rIdx) => (
-                      <tr key={rIdx} className="even:bg-[var(--bg)]">
-                        {row.map((cell, cIdx) => (
-                          <td key={cIdx} className={cIdx === 0 ? 'font-semibold' : ''}>
-                            <MathText html={cell} />
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-
-          {/* 4. Production Code Lab */}
-          {currentTab.codeBlocks.length > 0 && (
-            <div className="space-y-3">
-              <div className="font-pixel text-[11px] text-[var(--pig-pink-dark)]">
-                4. CODE LAB THỰC CHIẾN & OUTPUT MẪU
-              </div>
-              {currentTab.codeBlocks.map((cb, idx) => (
-                <CodeBlock key={idx} code={cb.code} output={cb.output} index={idx} />
-              ))}
-            </div>
-          )}
-
-          {/* 5. Interactive Mini Quiz */}
-          {currentTab.quiz && (
-            <div className="pixel-box p-4 bg-[var(--surface)]">
-              <div className="font-pixel text-[11px] text-[var(--pig-pink-dark)] mb-2">
-                5. MINI QUIZ KIỂM TRA PHẢN XẠ
-              </div>
-              {currentTab.quiz.prompt && (
-                <p className="text-xs font-medium mb-3 leading-relaxed">
-                  <MathText html={currentTab.quiz.prompt} />
-                </p>
-              )}
-              <div className="space-y-2">
-                {currentTab.quiz.options.map((opt, idx) => {
-                  const chosenIdx = quizAnswerIdx[currentTab.id];
-                  const isChosen = chosenIdx === idx;
-                  let btnStyle = 'bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-alt)]';
-                  if (isChosen) {
-                    btnStyle = opt.isCorrect
-                      ? 'bg-[var(--mint)] text-[#3E2733]'
-                      : 'bg-[var(--danger)] text-white';
-                  }
-
+            {isPhaseSelected && (
+              <div className="pl-3 space-y-0.5 border-l border-[var(--border)] ml-2 my-1">
+                {phaseLessons.map((lesson) => {
+                  const active = lesson.id === currentLesson.id;
+                  const done = lesson.tabs.filter((t) => completedTabs.includes(t.id)).length;
                   return (
                     <button
-                      key={idx}
+                      key={lesson.id}
                       type="button"
-                      onClick={() => handleQuizClick(currentTab.id, idx, opt.isCorrect)}
-                      className={`w-full text-left p-3 text-xs border-2 border-[var(--ink)] cursor-pointer transition font-medium ${btnStyle}`}
+                      onClick={() => {
+                        handleSelectLesson(lesson.id);
+                        onLessonPicked?.();
+                      }}
+                      className={`w-full text-left pl-2.5 pr-2 py-1.5 text-xs transition-colors cursor-pointer flex items-start justify-between gap-1.5 ${
+                        active
+                          ? 'border-l-2 border-[var(--pig-pink)] bg-[var(--surface-alt)] text-[var(--ink)] font-semibold'
+                          : 'border-l-2 border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                      }`}
                     >
-                      {opt.text}
+                      <span className="leading-snug">
+                        <span className="font-mono text-[10px] opacity-75 mr-1">
+                          {lesson.modulesCovered.replace(/^Module\s*/i, '')}
+                        </span>
+                        {lesson.title}
+                      </span>
+                      <span className="font-mono text-[10px] shrink-0 opacity-75">
+                        {done}/{lesson.tabs.length}
+                      </span>
                     </button>
                   );
                 })}
               </div>
-
-              {quizAnswerIdx[currentTab.id] !== undefined && (
-                <div className="mt-3 p-3 border-2 border-[var(--ink)] bg-[var(--butter)] text-[#3E2733] text-xs leading-relaxed">
-                  <strong className="font-pixel text-[10px] block mb-1">
-                    {currentTab.quiz.options[quizAnswerIdx[currentTab.id]].isCorrect
-                      ? 'CHÍNH XÁC! HEO CON RẤT VUI!'
-                      : 'CHƯA CHÍNH XÁC! HEO CON BỊ DÍNH BẪY!'}
-                  </strong>
-                  <MathText
-                    html={
-                      currentTab.quiz.options[quizAnswerIdx[currentTab.id]].explanation ||
-                      'Xem lại bảng Cheat Sheet ở trên để nắm chắc bản chất nhé!'
-                    }
-                  />
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* 6. Professor 30s Notebook */}
-          <ProfessorBox title="6. AI PROFESSOR • SỔ TAY 30 GIÂY" items={currentTab.notebook30s} />
-
-          {/* Transition Notice Banner */}
-          {transitionNotice && (
-            <div className="pixel-box p-3 bg-[var(--mint)] text-[#3E2733] font-pixel text-xs text-center">
-              {transitionNotice}
-            </div>
-          )}
-
-          {/* Bottom Progression Navigation Bar */}
-          <div className="pixel-box p-4 bg-[var(--surface)] flex flex-wrap items-center justify-between gap-3">
-            <button
-              type="button"
-              disabled={!hasPrev}
-              onClick={() => handleNavigateAdjacent('prev')}
-              className={`pixel-btn font-pixel text-[10px] px-4 py-2 ${
-                hasPrev ? 'bg-[var(--surface-alt)] text-[#3E2733]' : 'opacity-40 cursor-not-allowed bg-[var(--surface)]'
-              }`}
-            >
-              &lt; BÀI TRƯỚC
-            </button>
-
-            <button
-              type="button"
-              onClick={handleCompleteAndAdvance}
-              className={`pixel-btn font-pixel text-[10px] px-5 py-2.5 ${
-                isTabCompleted ? 'bg-[var(--mint)] text-[#3E2733]' : 'bg-[var(--pig-pink)] text-[#3E2733]'
-              }`}
-            >
-              {isTabCompleted ? 'ĐÃ HOÀN THÀNH ✓ (BẤM ĐỂ BỎ)' : 'HOÀN THÀNH & CHUYỂN TIẾP (+100 XP)'}
-            </button>
-
-            <button
-              type="button"
-              disabled={!hasNext}
-              onClick={() => handleNavigateAdjacent('next')}
-              className={`pixel-btn font-pixel text-[10px] px-4 py-2 ${
-                hasNext ? 'bg-[var(--butter)] text-[#3E2733]' : 'opacity-40 cursor-not-allowed bg-[var(--surface)]'
-              }`}
-            >
-              BÀI TIẾP THEO &gt;
-            </button>
+            )}
           </div>
+        );
+      })}
+    </div>
+  );
+
+  return (
+    <div className="flex items-start gap-8">
+      {/* Collapsible Notion-Style Desktop Sidebar */}
+      {sidebarOpen && (
+        <aside className="hidden lg:block w-64 shrink-0 border-r border-[var(--border)] pr-5 sticky top-18 max-h-[calc(100vh-5.5rem)] overflow-y-auto no-scrollbar">
+          {renderCourseModuleTree()}
+        </aside>
+      )}
+
+      {/* Mobile Slide-Over TOC Drawer */}
+      {mobileDrawerOpen && (
+        <div
+          className="lg:hidden fixed inset-0 z-50 flex bg-[#151018]/60 backdrop-blur-[1px]"
+          onClick={() => setMobileDrawerOpen(false)}
+        >
+          <div
+            className="w-72 max-w-[85vw] h-full overflow-y-auto bg-[var(--bg)] border-r border-[var(--border)] p-4 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-pixel text-[10px] text-[var(--pig-pink-dark)]">
+                PIG PIXEL TOC
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobileDrawerOpen(false)}
+                className="border border-[var(--border-strong)] px-2 py-1 font-pixel text-[9px] text-[var(--ink)] cursor-pointer"
+              >
+                ĐÓNG [X]
+              </button>
+            </div>
+            {renderCourseModuleTree(() => setMobileDrawerOpen(false))}
+          </div>
+        </div>
+      )}
+
+      {/* Centered Editorial Reading Column */}
+      <article className="flex-1 min-w-0 max-w-3xl mx-auto space-y-8">
+        {/* Top Breadcrumb & Controls Row */}
+        <header className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs text-[var(--ink-muted)]">
+              <button
+                type="button"
+                onClick={() => setSidebarOpen((s) => !s)}
+                className="hidden lg:inline-flex items-center justify-center border border-[var(--border-strong)] bg-[var(--surface)] hover:border-[var(--pig-pink)] px-2 py-1 font-pixel text-[10px] text-[var(--ink)] cursor-pointer"
+                title={sidebarOpen ? 'Thu gọn mục lục' : 'Mở mục lục'}
+              >
+                ☰
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileDrawerOpen(true)}
+                className="lg:hidden inline-flex items-center gap-1 border border-[var(--border-strong)] bg-[var(--surface)] px-2 py-1 font-pixel text-[9px] text-[var(--ink)] cursor-pointer"
+              >
+                ☰ MỤC LỤC
+              </button>
+              <span className="font-pixel text-[10px]">
+                C{currentPhaseIndex + 1} / {currentLesson.modulesCovered}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setFocusMode(true)}
+                className="border border-[var(--border-strong)] bg-[var(--surface)] hover:border-[var(--pig-pink)] font-pixel text-[9px] sm:text-[10px] px-3 py-1.5 text-[var(--ink)] cursor-pointer transition-colors"
+              >
+                FOCUS (TRỜI MƯA)
+              </button>
+              <button
+                type="button"
+                onClick={handleCompleteAndAdvance}
+                className={`border font-pixel text-[9px] sm:text-[10px] px-3 py-1.5 cursor-pointer transition-colors ${
+                  isTabCompleted
+                    ? 'border-[var(--border-strong)] bg-[var(--mint)] text-[var(--ink)]'
+                    : 'border-[var(--pig-pink)] bg-[var(--pig-pink)] text-[#33202A]'
+                }`}
+              >
+                {isTabCompleted ? 'ĐÃ XONG ✓' : 'HOÀN THÀNH (+100 XP)'}
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="text-[11px] font-medium text-[var(--pig-pink-dark)]">
+              {currentPhase.name}
+            </div>
+            <h2 className="text-2xl sm:text-[26px] font-bold tracking-tight text-[var(--ink)] leading-snug">
+              {currentLesson.title}
+            </h2>
+            <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
+              {currentLesson.subtitle}
+            </p>
+          </div>
+
+          {/* Underline Lesson Tabs */}
+          <div className="flex flex-wrap gap-5 border-b border-[var(--border)] pt-1">
+            {currentLesson.tabs.map((tab, idx) => {
+              const active = idx === selectedTabIndex;
+              const done = completedTabs.includes(tab.id);
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setSelectedTabIndex(idx)}
+                  className={`pb-2.5 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5 cursor-pointer ${
+                    active
+                      ? 'border-[var(--pig-pink)] text-[var(--ink)] font-semibold'
+                      : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  {done && <span className="text-[var(--pig-pink-dark)] font-bold">✓</span>}
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </header>
+
+        {/* 0. Purpose (Why This Matters) */}
+        {currentTab.purpose && (
+          <section className="border-l-2 border-[var(--pig-pink)] bg-[var(--surface-alt)]/70 pl-4 pr-3 py-3 text-[var(--ink)]">
+            <div className="font-pixel text-[10px] text-[var(--pig-pink-dark)] mb-1.5 tracking-wide">
+              0. MỤC ĐÍCH GIAI ĐOẠN & LÝ THUYẾT (WHY THIS MATTERS)
+            </div>
+            <div className="text-sm leading-7">
+              <MathText html={currentTab.purpose} />
+            </div>
+          </section>
+        )}
+
+        {/* 1. Deep Theory */}
+        {currentTab.theory && (
+          <section className="border-t border-[var(--border)] pt-6 space-y-2.5">
+            <div className="font-pixel text-[10px] text-[var(--pig-pink-dark)] tracking-wide">
+              1. LÝ THUYẾT CỐT LÕI & CƠ CHẾ HOẠT ĐỘNG
+            </div>
+            <div className="text-[15px] leading-7 text-[var(--ink)] space-y-2.5">
+              <MathText html={currentTab.theory} />
+            </div>
+          </section>
+        )}
+
+        {/* 2. Concrete Example & Evidence */}
+        {(currentTab.example || currentTab.evidence) && (
+          <section className="border-t border-[var(--border)] pt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            {currentTab.example && (
+              <div className="bg-[var(--surface-alt)]/50 border border-[var(--border)] p-4">
+                <div className="font-pixel text-[10px] text-[var(--pig-pink-dark)] mb-2">
+                  2A. VÍ DỤ MINH HỌA CỤ THỂ
+                </div>
+                <div className="text-xs sm:text-[13px] leading-relaxed text-[var(--ink)]">
+                  <MathText html={currentTab.example} />
+                </div>
+              </div>
+            )}
+            {currentTab.evidence && (
+              <div className="bg-[var(--surface-alt)]/50 border border-[var(--border)] p-4">
+                <div className="font-pixel text-[10px] text-[var(--pig-pink-dark)] mb-2">
+                  2B. DẪN CHỨNG & BENCHMARK THỰC TẾ
+                </div>
+                <div className="text-xs sm:text-[13px] leading-relaxed text-[var(--ink)]">
+                  <MathText html={currentTab.evidence} />
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* 3. Cheat Sheet Table */}
+        {currentTab.tableRows.length > 0 && (
+          <section className="border-t border-[var(--border)] pt-6 space-y-3">
+            <div className="font-pixel text-[10px] text-[var(--pig-pink-dark)] tracking-wide">
+              3. BẢNG TRA CỨU TẬN GỐC (CHEAT SHEET & BẪY PHỎNG VẤN)
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left border-collapse pixel-table">
+                {currentTab.tableHeaders.length > 0 && (
+                  <thead>
+                    <tr>
+                      {currentTab.tableHeaders.map((h, i) => (
+                        <th key={i}>{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                )}
+                <tbody>
+                  {currentTab.tableRows.map((row, rIdx) => (
+                    <tr key={rIdx} className="even:bg-[var(--surface-alt)]/40">
+                      {row.map((cell, cIdx) => (
+                        <td key={cIdx} className={cIdx === 0 ? 'font-semibold' : ''}>
+                          <MathText html={cell} />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {/* 4. Production Code Lab */}
+        {currentTab.codeBlocks.length > 0 && (
+          <section className="border-t border-[var(--border)] pt-6 space-y-3">
+            <div className="font-pixel text-[10px] text-[var(--pig-pink-dark)] tracking-wide">
+              4. CODE LAB THỰC CHIẾN & OUTPUT MẪU
+            </div>
+            {currentTab.codeBlocks.map((cb, idx) => (
+              <CodeBlock key={idx} code={cb.code} output={cb.output} index={idx} />
+            ))}
+          </section>
+        )}
+
+        {/* 5. Interactive Mini Quiz */}
+        {currentTab.quiz && (
+          <section className="border-t border-[var(--border)] pt-6 space-y-3">
+            <div className="font-pixel text-[10px] text-[var(--pig-pink-dark)] tracking-wide">
+              5. MINI QUIZ KIỂM TRA PHẢN XẠ
+            </div>
+            {currentTab.quiz.prompt && (
+              <p className="text-sm font-medium leading-relaxed text-[var(--ink)]">
+                <MathText html={currentTab.quiz.prompt} />
+              </p>
+            )}
+            <div className="space-y-2">
+              {currentTab.quiz.options.map((opt, idx) => {
+                const chosenIdx = quizAnswerIdx[currentTab.id];
+                const isChosen = chosenIdx === idx;
+                let btnStyle =
+                  'bg-[var(--surface)] border-[var(--border)] text-[var(--ink)] hover:border-[var(--pig-pink)]';
+                if (isChosen) {
+                  btnStyle = opt.isCorrect
+                    ? 'bg-[var(--mint)] border-[var(--border-strong)] text-[var(--ink)]'
+                    : 'bg-[var(--danger)] border-[var(--danger)] text-white';
+                }
+
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => handleQuizClick(currentTab.id, idx, opt.isCorrect)}
+                    className={`w-full text-left p-3 text-xs sm:text-[13px] border cursor-pointer transition-colors font-medium ${btnStyle}`}
+                  >
+                    {opt.text}
+                  </button>
+                );
+              })}
+            </div>
+
+            {quizAnswerIdx[currentTab.id] !== undefined && (
+              <div className="p-3.5 border border-[var(--border)] bg-[var(--butter)] text-[var(--ink)] text-xs sm:text-[13px] leading-relaxed">
+                <strong className="font-pixel text-[10px] block mb-1 text-[var(--pig-pink-dark)]">
+                  {currentTab.quiz.options[quizAnswerIdx[currentTab.id]].isCorrect
+                    ? 'CHÍNH XÁC! HEO CON RẤT VUI!'
+                    : 'CHƯA CHÍNH XÁC! HEO CON BỊ DÍNH BẪY!'}
+                </strong>
+                <MathText
+                  html={
+                    currentTab.quiz.options[quizAnswerIdx[currentTab.id]].explanation ||
+                    'Xem lại bảng Cheat Sheet ở trên để nắm chắc bản chất nhé!'
+                  }
+                />
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* 6. Professor 30s Notebook */}
+        <section className="border-t border-[var(--border)] pt-6">
+          <ProfessorBox title="6. AI PROFESSOR • SỔ TAY 30 GIÂY" items={currentTab.notebook30s} />
         </section>
-      </div>
+
+        {/* Transition Notice Banner */}
+        {transitionNotice && (
+          <div className="border border-[var(--border-strong)] p-3 bg-[var(--mint)] text-[var(--ink)] font-pixel text-xs text-center">
+            {transitionNotice}
+          </div>
+        )}
+
+        {/* Clean Bottom Progression Navigation Bar */}
+        <footer className="border-t border-[var(--border)] pt-6 flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            disabled={!hasPrev}
+            onClick={() => handleNavigateAdjacent('prev')}
+            className={`border border-[var(--border-strong)] font-pixel text-[10px] px-4 py-2 transition-colors ${
+              hasPrev
+                ? 'bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--pig-pink)] cursor-pointer'
+                : 'opacity-40 cursor-not-allowed bg-[var(--surface)] text-[var(--ink-muted)]'
+            }`}
+          >
+            &lt; BÀI TRƯỚC
+          </button>
+
+          <button
+            type="button"
+            onClick={handleCompleteAndAdvance}
+            className={`border font-pixel text-[10px] px-5 py-2.5 cursor-pointer transition-colors ${
+              isTabCompleted
+                ? 'border-[var(--border-strong)] bg-[var(--mint)] text-[var(--ink)]'
+                : 'border-[var(--pig-pink)] bg-[var(--pig-pink)] text-[#33202A]'
+            }`}
+          >
+            {isTabCompleted ? 'ĐÃ HOÀN THÀNH ✓ (BẤM ĐỂ BỎ)' : 'HOÀN THÀNH & CHUYỂN TIẾP (+100 XP)'}
+          </button>
+
+          <button
+            type="button"
+            disabled={!hasNext}
+            onClick={() => handleNavigateAdjacent('next')}
+            className={`border border-[var(--border-strong)] font-pixel text-[10px] px-4 py-2 transition-colors ${
+              hasNext
+                ? 'bg-[var(--butter)] text-[var(--ink)] hover:border-[var(--pig-pink)] cursor-pointer'
+                : 'opacity-40 cursor-not-allowed bg-[var(--surface)] text-[var(--ink-muted)]'
+            }`}
+          >
+            BÀI TIẾP THEO &gt;
+          </button>
+        </footer>
+      </article>
 
       {focusMode && (
         <FocusOverlay

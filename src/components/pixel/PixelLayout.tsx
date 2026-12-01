@@ -29,153 +29,110 @@ export const PixelLayout: React.FC<PixelLayoutProps> = ({
   const xp = completedTabsCount * 100;
   const lvl = Math.floor(xp / 500) + 1;
 
+  const navItems: { id: ActiveZone; label: string; mobileLabel: string }[] = [
+    { id: 'curriculum', label: 'LỘ TRÌNH', mobileLabel: 'LỘ TRÌNH' },
+    { id: 'interview', label: '900+ CÂU HỎI', mobileLabel: '938 CÂU HỎI' },
+    { id: 'capstone', label: 'CAPSTONE & LAB', mobileLabel: 'CAPSTONE' },
+  ];
+
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Top RPG Header */}
-      <header className="sticky top-0 z-40 bg-[var(--surface)] border-b-[3px] border-[var(--ink)] pt-[env(safe-area-inset-top)]">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
-          {/* Brand + Mascot */}
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <div className="p-0.5 sm:p-1 bg-[var(--butter)] border-2 border-[var(--ink)] shadow-[2px_2px_0_#D495AA] shrink-0">
-              <PigMascot mood={pigMood} size={38} className="sm:hidden" />
-              <PigMascot mood={pigMood} size={46} className="hidden sm:inline-flex" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <h1 className="font-pixel text-xs sm:text-base tracking-tight truncate">
-                  PIG PIXEL
-                </h1>
-                <span className="font-pixel text-[9px] sm:text-[10px] px-1.5 py-0.5 bg-[var(--pig-pink)] text-[#3E2733] border border-[var(--ink)] shrink-0">
-                  AI ENG
-                </span>
-              </div>
-            </div>
+      {/* Ultra-Flat Editorial Sticky Header */}
+      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/92 backdrop-blur-md pt-[env(safe-area-inset-top)]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-13 flex items-center justify-between gap-4">
+          {/* Brand + Clean Piggy Sprite */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <PigMascot mood={pigMood} size={32} />
+            <span className="font-pixel text-xs tracking-wider text-[var(--ink)]">
+              PIG PIXEL
+            </span>
           </div>
 
-          {/* Desktop 3 Zone Navigation */}
-          <nav className="hidden md:flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onSelectZone('curriculum')}
-              className={`pixel-btn font-pixel text-[11px] px-3 py-2 ${
-                activeZone === 'curriculum'
-                  ? 'bg-[var(--pig-pink)] text-[#3E2733]'
-                  : 'bg-[var(--surface)] text-[var(--ink)]'
-              }`}
-            >
-              1. LỘ TRÌNH COURSERA (5 COURSES)
-            </button>
-            <button
-              type="button"
-              onClick={() => onSelectZone('interview')}
-              className={`pixel-btn font-pixel text-[11px] px-3 py-2 ${
-                activeZone === 'interview'
-                  ? 'bg-[var(--sky)] text-[#3E2733]'
-                  : 'bg-[var(--surface)] text-[var(--ink)]'
-              }`}
-            >
-              2. NGÂN HÀNG 900+ CÂU HỎI
-            </button>
-            <button
-              type="button"
-              onClick={() => onSelectZone('capstone')}
-              className={`pixel-btn font-pixel text-[11px] px-3 py-2 ${
-                activeZone === 'capstone'
-                  ? 'bg-[var(--mint)] text-[#3E2733]'
-                  : 'bg-[var(--surface)] text-[var(--ink)]'
-              }`}
-            >
-              3. CAPSTONE & DRILLS
-            </button>
+          {/* Desktop Minimalist Underline Navigation */}
+          <nav className="hidden md:flex items-center gap-6 h-full">
+            {navItems.map((item) => {
+              const active = activeZone === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onSelectZone(item.id)}
+                  className={`h-full flex items-center font-pixel text-[11px] tracking-wide border-b-2 transition-colors cursor-pointer ${
+                    active
+                      ? 'border-[var(--pig-pink)] text-[var(--ink)]'
+                      : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
           </nav>
 
-          {/* XP + Theme Toggle */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Mobile Compact XP Pill */}
-            <div className="md:hidden px-2 py-1 bg-[var(--surface-alt)] border-2 border-[var(--ink)] font-pixel text-[9px]">
-              LV{lvl} • {pct}%
-            </div>
-
-            {/* Desktop XP Bar */}
-            <div className="hidden md:block text-right">
-              <div className="font-pixel text-[10px] text-[var(--ink-muted)]">
-                LVL {lvl} • {xp} XP ({pct}%)
-              </div>
-              <div className="w-36 h-3 bg-[var(--bg)] border-2 border-[var(--ink)] mt-1">
+          {/* Compact Progress + Minimal Theme Toggle */}
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="hidden sm:flex items-center gap-2.5">
+              <span className="font-pixel text-[10px] text-[var(--ink-muted)]">
+                LVL {lvl} · {pct}%
+              </span>
+              <div className="w-24 h-1.5 bg-[var(--surface-alt)] overflow-hidden">
                 <div
-                  className="h-full bg-[var(--mint)] transition-all duration-300"
+                  className="h-full bg-[var(--pig-pink)] transition-all duration-300"
                   style={{ width: `${pct}%` }}
                 />
               </div>
             </div>
 
+            <span className="sm:hidden font-pixel text-[9px] text-[var(--ink-muted)]">
+              LV{lvl} · {pct}%
+            </span>
+
             <button
               type="button"
               onClick={onToggleDark}
-              className="pixel-btn font-pixel text-[9px] sm:text-[10px] px-2 sm:px-2.5 py-1.5 sm:py-2 bg-[var(--butter)] text-[#3E2733]"
-              title="Đổi giao diện Sáng Hồng / Dark Arcade"
+              className="border border-[var(--border-strong)] bg-[var(--surface)] hover:border-[var(--pig-pink)] px-2.5 py-1 font-pixel text-[9px] text-[var(--ink)] transition-colors cursor-pointer"
+              title="Đổi giao diện Sáng Hồng / Tối"
             >
-              {darkMode ? 'LIGHT' : 'ARCADE'}
+              {darkMode ? 'LIGHT' : 'DARK'}
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main Content (Extra bottom padding on mobile for Bottom Tab Bar) */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 pb-24 md:pb-6">
+      {/* Main Content */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 pb-24 md:pb-10">
         {children}
       </main>
 
-      {/* Desktop Footer */}
-      <footer className="hidden md:block border-t-[3px] border-[var(--ink)] bg-[var(--surface)] py-3 px-4 text-center text-xs text-[var(--ink-muted)]">
-        <span className="font-pixel text-[10px]">
-          PIG PIXEL FOR STUDYING AI ENGINEER WITH AI PROFESSOR • T1/2027 EDITION
+      {/* Minimalist Footer */}
+      <footer className="hidden md:block border-t border-[var(--border)] py-4 px-4 text-center text-xs text-[var(--ink-muted)]">
+        <span className="font-pixel text-[10px] tracking-wider">
+          PIG PIXEL · AI ENGINEER ROADMAP 2027
         </span>
       </footer>
 
-      {/* Mobile Native-Like Bottom Tab Bar */}
+      {/* Mobile Minimalist Bottom Tab Bar */}
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--surface)] border-t-[3px] border-[var(--ink)] grid grid-cols-3 pb-[env(safe-area-inset-bottom)]"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--bg)]/95 backdrop-blur-md border-t border-[var(--border)] grid grid-cols-3 pb-[env(safe-area-inset-bottom)]"
         aria-label="Mobile Bottom Navigation"
       >
-        <button
-          type="button"
-          onClick={() => onSelectZone('curriculum')}
-          className={`py-2.5 px-1 flex flex-col items-center justify-center gap-0.5 border-r-2 border-[var(--ink)] font-pixel text-[9px] cursor-pointer ${
-            activeZone === 'curriculum'
-              ? 'bg-[var(--pig-pink)] text-[#3E2733]'
-              : 'bg-[var(--surface)] text-[var(--ink)]'
-          }`}
-        >
-          <span className="text-xs leading-none">[01]</span>
-          <span>LỘ TRÌNH</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onSelectZone('interview')}
-          className={`py-2.5 px-1 flex flex-col items-center justify-center gap-0.5 border-r-2 border-[var(--ink)] font-pixel text-[9px] cursor-pointer ${
-            activeZone === 'interview'
-              ? 'bg-[var(--sky)] text-[#3E2733]'
-              : 'bg-[var(--surface)] text-[var(--ink)]'
-          }`}
-        >
-          <span className="text-xs leading-none">[02]</span>
-          <span>938 CÂU HỎI</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onSelectZone('capstone')}
-          className={`py-2.5 px-1 flex flex-col items-center justify-center gap-0.5 font-pixel text-[9px] cursor-pointer ${
-            activeZone === 'capstone'
-              ? 'bg-[var(--mint)] text-[#3E2733]'
-              : 'bg-[var(--surface)] text-[var(--ink)]'
-          }`}
-        >
-          <span className="text-xs leading-none">[03]</span>
-          <span>CAPSTONE</span>
-        </button>
+        {navItems.map((item) => {
+          const active = activeZone === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onSelectZone(item.id)}
+              className={`py-2.5 px-1 flex flex-col items-center justify-center border-t-2 font-pixel text-[9px] transition-colors cursor-pointer ${
+                active
+                  ? 'border-[var(--pig-pink)] text-[var(--ink)] bg-[var(--surface-alt)]/60'
+                  : 'border-transparent text-[var(--ink-muted)]'
+              }`}
+            >
+              <span>{item.mobileLabel}</span>
+            </button>
+          );
+        })}
       </nav>
     </div>
   );

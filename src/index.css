@@ -2,41 +2,39 @@
 @import "katex/dist/katex.min.css";
 
 :root {
-  --bg: #FDF0F4;           /* Hồng heo phấn dịu mắt */
-  --bg-grid: #F5DCE5;      /* Ô ly hồng nhạt */
-  --surface: #FFF8FA;      /* Trắng ánh hồng nhẹ */
-  --surface-alt: #FBE6EE;  /* Hồng sữa pastel */
-  --ink: #3E2733;          /* Mận trầm dịu thay cho đen gắt */
-  --ink-muted: #785A68;
-  --pig-pink: #F48FB1;     /* Hồng heo dịu */
-  --pig-pink-dark: #AD4C71;
-  --butter: #FCE6B4;       /* Vàng bơ nhạt êm mắt */
-  --mint: #9CE0C2;         /* Bạc hà pastel */
-  --sky: #A6D8F0;          /* Xanh trời pastel */
+  --bg: #FFF9FB;           /* Hồng phấn sữa thoáng nhẹ */
+  --surface: #FFFFFF;      /* Trắng tinh khiết tối giản */
+  --surface-alt: #FDF1F5;  /* Hồng nhạt cực dịu */
+  --border: #F0D6E0;       /* Kẻ mảnh 1px hồng nhạt */
+  --border-strong: #DFB0C4;
+  --ink: #33202A;          /* Mận trầm dịu dễ đọc */
+  --ink-muted: #7C606D;
+  --pig-pink: #F48FB1;     /* Hồng heo điểm nhấn */
+  --pig-pink-dark: #B84A73;
+  --butter: #FBF0D9;       /* Kem bơ nhạt */
+  --mint: #D7F3E6;         /* Bạc hà nhạt */
+  --sky: #DCEFF9;          /* Xanh trời nhạt */
   --danger: #E5738A;       /* Hồng đỏ dịu cho bẫy */
-  --code-bg: #261B23;      /* Nền code tím mận tối dịu */
-  --code-ink: #F8E8EE;
-  --shadow-25d: 3px 3px 0px #D495AA;
-  --shadow-25d-sm: 2px 2px 0px #D495AA;
+  --code-bg: #1A141E;
+  --code-ink: #F8ECF1;
 }
 
 .dark {
-  --bg: #1A131C;
-  --bg-grid: #271C2A;
-  --surface: #231926;
-  --surface-alt: #2F2133;
-  --ink: #FCEEF3;
-  --ink-muted: #D2B5C2;
-  --pig-pink: #E87EA1;
-  --pig-pink-dark: #F4A6C1;
-  --butter: #F5D78E;
-  --mint: #7CE0BC;
-  --sky: #85C7EB;
+  --bg: #151018;
+  --surface: #1C1520;
+  --surface-alt: #241B29;
+  --border: #33263A;
+  --border-strong: #4D3856;
+  --ink: #F8ECF1;
+  --ink-muted: #AD93A0;
+  --pig-pink: #F48FB1;
+  --pig-pink-dark: #F7AFC8;
+  --butter: #3A301F;
+  --mint: #1D3B32;
+  --sky: #1E3242;
   --danger: #F07B93;
   --code-bg: #120D14;
   --code-ink: #A7F3D0;
-  --shadow-25d: 3px 3px 0px #8E4A65;
-  --shadow-25d-sm: 2px 2px 0px #8E4A65;
 }
 
 * {
@@ -45,13 +43,10 @@
 
 body {
   background-color: var(--bg);
-  background-image:
-    linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
-  background-size: 24px 24px;
   color: var(--ink);
   font-family: 'Inter', system-ui, sans-serif;
   margin: 0;
+  -webkit-font-smoothing: antialiased;
 }
 
 .font-pixel {
@@ -65,21 +60,21 @@ body {
 @layer components {
   .pixel-box {
     background-color: var(--surface);
-    border: 2px solid var(--ink);
-    box-shadow: var(--shadow-25d);
+    border: 1px solid var(--border);
+    box-shadow: none;
   }
 
   .pixel-box-sm {
     background-color: var(--surface);
-    border: 2px solid var(--ink);
-    box-shadow: var(--shadow-25d-sm);
+    border: 1px solid var(--border);
+    box-shadow: none;
   }
 
   .pixel-code-box {
-    background-color: #1E1620;
-    color: #F8EEF2;
-    border: 2px solid var(--ink);
-    box-shadow: var(--shadow-25d-sm);
+    background-color: #1A141E;
+    color: #F8ECF1;
+    border: 1px solid var(--border-strong);
+    box-shadow: none;
   }
 
   .focus-glass-box {
@@ -87,28 +82,19 @@ body {
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     color: #FCEEF3;
-    border: 2px solid rgba(244, 143, 177, 0.58);
-    box-shadow: 4px 4px 0px rgba(10, 6, 18, 0.75);
+    border: 1px solid rgba(244, 143, 177, 0.52);
+    box-shadow: none;
   }
 
   .pixel-btn {
-    border: 2px solid var(--ink);
-    box-shadow: 3px 3px 0px #D495AA;
-    transition: transform 0.08s ease, box-shadow 0.08s ease;
+    border: 1px solid var(--border-strong);
+    box-shadow: none;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
     cursor: pointer;
   }
 
-  .dark .pixel-btn {
-    box-shadow: 3px 3px 0px #8E4A65;
-  }
-
   .pixel-btn:hover {
-    transform: translate(-1px, -1px);
-  }
-
-  .pixel-btn:active {
-    transform: translate(2px, 2px);
-    box-shadow: 1px 1px 0px #D495AA;
+    border-color: var(--pig-pink);
   }
 }
 
@@ -121,15 +107,16 @@ body {
 .focus-glass-box .pixel-table th {
   background-color: rgba(244, 143, 177, 0.25);
   color: #FCE6B4;
-  border-color: rgba(244, 143, 177, 0.5);
+  border-color: rgba(244, 143, 177, 0.45);
 }
 
 .focus-glass-box .pixel-table td {
-  border-color: rgba(244, 143, 177, 0.35);
+  border-color: rgba(244, 143, 177, 0.3);
   background-color: transparent !important;
 }
 
-.focus-glass-box .pixel-box {
+.focus-glass-box .pixel-box,
+.focus-glass-box .editorial-callout {
   background-color: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -137,7 +124,8 @@ body {
   padding: 0 !important;
 }
 
-.focus-glass-box .pixel-box .text-\[var\(--pig-pink-dark\)\] {
+.focus-glass-box .pixel-box .text-\[var\(--pig-pink-dark\)\],
+.focus-glass-box .editorial-callout .text-\[var\(--pig-pink-dark\)\] {
   color: #FCE6B4 !important;
 }
 
@@ -152,16 +140,16 @@ body {
 
 @keyframes pigBounce {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-4px); }
+  50% { transform: translateY(-3px); }
 }
 
 .pig-bounce {
-  animation: pigBounce 1.4s steps(2, end) infinite;
+  animation: pigBounce 1.5s steps(2, end) infinite;
 }
 
 .pixel-table th,
 .pixel-table td {
-  border: 2px solid var(--ink);
+  border: 1px solid var(--border);
   padding: 10px 12px;
   vertical-align: top;
 }

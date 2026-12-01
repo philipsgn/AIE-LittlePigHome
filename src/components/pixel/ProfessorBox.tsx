@@ -50,23 +50,25 @@ export const ProfessorBox: React.FC<ProfessorBoxProps> = ({
   const bgAccent = variant === 'notebook' ? 'bg-[var(--surface-alt)]' : 'bg-[var(--surface)]';
 
   return (
-    <div className={`pixel-box ${bgAccent} p-4 flex flex-col sm:flex-row gap-4 items-start`}>
+    <div
+      className={`editorial-callout border-l-2 border-[var(--pig-pink)] ${
+        variant === 'notebook' ? 'bg-[var(--surface-alt)]/70' : 'bg-[var(--surface)]'
+      } p-4 flex flex-col sm:flex-row gap-4 items-start`}
+    >
       <div className="flex flex-col items-center gap-1 shrink-0">
-        <div className="p-1.5 bg-[var(--butter)] border-2 border-[var(--ink)]">
-          <ProfessorSprite size={52} />
-        </div>
-        <span className="font-pixel text-[9px] px-1.5 py-0.5 bg-[var(--ink)] text-[var(--bg)]">
+        <ProfessorSprite size={46} />
+        <span className="font-pixel text-[8px] px-1.5 py-0.5 bg-[var(--surface)] border border-[var(--border-strong)] text-[var(--ink-muted)]">
           PROF. AI
         </span>
       </div>
       <div className="flex-1 min-w-0">
-        <div className="font-pixel text-xs text-[var(--pig-pink-dark)] dark:text-[var(--butter)] mb-2 flex items-center gap-2">
+        <div className="font-pixel text-[10px] text-[var(--pig-pink-dark)] mb-2 flex items-center gap-2 tracking-wide">
           <span>{title}</span>
         </div>
-        <ul className="space-y-1.5 text-xs leading-relaxed">
+        <ul className="space-y-1.5 text-xs sm:text-[13px] leading-relaxed text-[var(--ink)]">
           {items.map((item, idx) => (
             <li key={idx} className="flex items-start gap-2">
-              <span className="font-pixel text-[var(--mint)] shrink-0 mt-0.5">&gt;</span>
+              <span className="font-pixel text-[var(--pig-pink-dark)] shrink-0 mt-0.5">&gt;</span>
               <span className="min-w-0">
                 <MathText html={item} />
               </span>

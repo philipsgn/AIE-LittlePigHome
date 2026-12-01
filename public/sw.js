@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pig-pixel-ai-v2';
+const CACHE_NAME = 'pig-pixel-ai-v3';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icons/pig-icon-192.png', './icons/pig-icon-512.png'];
 
 self.addEventListener('install', (event) => {
