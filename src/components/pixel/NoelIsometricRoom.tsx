@@ -11,77 +11,69 @@ interface WaypointCoord {
   faceDir: 1 | -1;
 }
 
-// Calibrated directly against 1344x756 public/assets/noel-study-bedroom-iso.png
+const IMG_W = 1344;
+const IMG_H = 756;
+
+// Calibrated directly against 1344x756 full-bleed public/assets/noel-study-bedroom-iso.png
 const WAYPOINTS: Record<PigWaypointId, WaypointCoord> = {
-  hub: { x: 0.498, y: 0.715, arriveAction: 'idle', faceDir: 1 },
-  desk: { x: 0.562, y: 0.625, arriveAction: 'sit_study', faceDir: 1 },
-  bed: { x: 0.392, y: 0.588, arriveAction: 'sleep', faceDir: 1 },
-  tree: { x: 0.488, y: 0.585, arriveAction: 'celebrate', faceDir: 1 },
-  window: { x: 0.450, y: 0.608, arriveAction: 'gaze_rain', faceDir: -1 },
+  hub: { x: 0.515, y: 0.855, arriveAction: 'idle', faceDir: 1 },
+  desk: { x: 0.665, y: 0.815, arriveAction: 'sit_study', faceDir: 1 },
+  bed: { x: 0.275, y: 0.690, arriveAction: 'sleep', faceDir: 1 },
+  tree: { x: 0.595, y: 0.775, arriveAction: 'celebrate', faceDir: 1 },
+  window: { x: 0.505, y: 0.755, arriveAction: 'gaze_rain', faceDir: -1 },
 };
 
-// 4 individual isometric window glass panes (skips wooden crossbars cleanly)
-const WINDOW_PANES: [number, number][][] = [
-  // Top-left pane
-  [
-    [0.391, 0.278],
-    [0.413, 0.258],
-    [0.413, 0.362],
-    [0.391, 0.382],
-  ],
-  // Top-right pane
-  [
-    [0.419, 0.253],
-    [0.442, 0.233],
-    [0.442, 0.320],
-    [0.419, 0.340],
-  ],
-  // Bottom-left pane
-  [
-    [0.391, 0.391],
-    [0.413, 0.371],
-    [0.413, 0.444],
-    [0.391, 0.464],
-  ],
-  // Bottom-right pane
-  [
-    [0.419, 0.366],
-    [0.442, 0.346],
-    [0.442, 0.417],
-    [0.419, 0.437],
-  ],
+// 3 panoramic window glass bays (x0, y0, x1, y1) minus the Christmas tree cone cutout via evenodd clip
+const WINDOW_BAYS: [number, number, number, number][] = [
+  [0.281, 0.222, 0.387, 0.585],
+  [0.395, 0.222, 0.598, 0.585],
+  [0.606, 0.222, 0.713, 0.585],
 ];
 
-// Twinkling warm fairy lights along tree, star, garlands & lamps
+const TREE_CUTOUT: [number, number][] = [
+  [0.648, 0.268],
+  [0.558, 0.590],
+  [0.722, 0.590],
+];
+
+// Twinkling fairy lights across wall garland, Christmas tree & right bookshelf
 const LIGHT_POINTS: { x: number; y: number; color: string; phase: number }[] = [
-  { x: 0.501, y: 0.258, color: '#FFF3B0', phase: 0.0 },
-  { x: 0.492, y: 0.312, color: '#FFD166', phase: 0.8 },
-  { x: 0.514, y: 0.345, color: '#FF8FB3', phase: 1.6 },
-  { x: 0.480, y: 0.375, color: '#FFD166', phase: 2.3 },
-  { x: 0.522, y: 0.395, color: '#FFF3B0', phase: 3.1 },
-  { x: 0.468, y: 0.435, color: '#FF6B9D', phase: 3.8 },
-  { x: 0.504, y: 0.422, color: '#FFD166', phase: 4.5 },
-  { x: 0.532, y: 0.452, color: '#FFF3B0', phase: 5.2 },
-  { x: 0.484, y: 0.472, color: '#FF8FB3', phase: 1.1 },
-  { x: 0.518, y: 0.484, color: '#FFD166', phase: 2.7 },
-  // Left wall garland
-  { x: 0.265, y: 0.352, color: '#FFD166', phase: 0.4 },
-  { x: 0.320, y: 0.312, color: '#FFF3B0', phase: 1.9 },
-  { x: 0.376, y: 0.244, color: '#FFD166', phase: 3.4 },
-  { x: 0.436, y: 0.194, color: '#FFF3B0', phase: 4.9 },
-  // Right wall garland
-  { x: 0.542, y: 0.178, color: '#FFD166', phase: 0.7 },
-  { x: 0.602, y: 0.232, color: '#FFF3B0', phase: 2.2 },
-  { x: 0.662, y: 0.286, color: '#FFD166', phase: 3.7 },
-  { x: 0.720, y: 0.340, color: '#FFF3B0', phase: 5.1 },
+  { x: 0.025, y: 0.055, color: '#FFF3B0', phase: 0.2 },
+  { x: 0.068, y: 0.095, color: '#FFD166', phase: 1.1 },
+  { x: 0.115, y: 0.120, color: '#FFF3B0', phase: 2.0 },
+  { x: 0.165, y: 0.165, color: '#FFD166', phase: 2.9 },
+  { x: 0.205, y: 0.185, color: '#FFF3B0', phase: 3.7 },
+  { x: 0.212, y: 0.245, color: '#FFD166', phase: 4.4 },
+  { x: 0.210, y: 0.310, color: '#FFF3B0', phase: 5.2 },
+  // Christmas tree star & ornaments
+  { x: 0.648, y: 0.295, color: '#FFF3B0', phase: 0.0 },
+  { x: 0.638, y: 0.365, color: '#FFD166', phase: 0.8 },
+  { x: 0.662, y: 0.395, color: '#FF8FB3', phase: 1.6 },
+  { x: 0.620, y: 0.445, color: '#FFD166', phase: 2.3 },
+  { x: 0.675, y: 0.460, color: '#FFF3B0', phase: 3.1 },
+  { x: 0.605, y: 0.525, color: '#FF6B9D', phase: 3.8 },
+  { x: 0.648, y: 0.515, color: '#FFD166', phase: 4.5 },
+  { x: 0.690, y: 0.535, color: '#FFF3B0', phase: 5.2 },
+  { x: 0.592, y: 0.600, color: '#FF8FB3', phase: 1.2 },
+  { x: 0.635, y: 0.590, color: '#FFD166', phase: 2.7 },
+  { x: 0.678, y: 0.610, color: '#FFF3B0', phase: 4.1 },
+  { x: 0.615, y: 0.655, color: '#FFD166', phase: 5.4 },
+  { x: 0.665, y: 0.655, color: '#FF8FB3', phase: 0.6 },
+  // Bookshelf fairy lights
+  { x: 0.925, y: 0.235, color: '#FFD166', phase: 0.5 },
+  { x: 0.965, y: 0.255, color: '#FFF3B0', phase: 1.8 },
+  { x: 0.915, y: 0.395, color: '#FFD166', phase: 3.1 },
+  { x: 0.970, y: 0.435, color: '#FFF3B0', phase: 4.4 },
+  { x: 0.905, y: 0.555, color: '#FFD166', phase: 5.7 },
+  { x: 0.965, y: 0.585, color: '#FFF3B0', phase: 1.3 },
+  { x: 0.935, y: 0.695, color: '#FFD166', phase: 2.6 },
 ];
 
-// Hot cocoa mug on the oak desk
-const STEAM_POINT = { x: 0.566, y: 0.475 };
+const STEAM_POINT = { x: 0.752, y: 0.558 };
 
 interface AmbientParticle {
-  x: number;
-  y: number;
+  x: number; // normalized [0..1]
+  y: number; // normalized [0..1]
   vx: number;
   vy: number;
   life: number;
@@ -91,12 +83,27 @@ interface AmbientParticle {
   size: number;
 }
 
-interface WindowDrop {
+interface ExteriorDrop {
   x: number;
   y: number;
   speed: number;
   len: number;
   alpha: number;
+}
+
+interface GlassBead {
+  x: number;
+  y: number;
+  vy: number;
+  wobblePhase: number;
+  alpha: number;
+}
+
+interface DustMote {
+  x: number;
+  y: number;
+  phase: number;
+  speed: number;
 }
 
 interface NoelIsometricRoomProps {
@@ -133,7 +140,6 @@ export const NoelIsometricRoom: React.FC<NoelIsometricRoomProps> = ({
     tick: 0,
   });
 
-  // Update movement queue whenever activeWaypoint prop changes
   useEffect(() => {
     const p = pigRef.current;
     if (p.finalWp === activeWaypoint && p.queue.length === 0) return;
@@ -153,7 +159,6 @@ export const NoelIsometricRoom: React.FC<NoelIsometricRoomProps> = ({
     p.action = 'walk';
   }, [activeWaypoint]);
 
-  // Override resting action when Pomodoro phase is actively running
   useEffect(() => {
     const p = pigRef.current;
     if (p.queue.length > 0) return;
@@ -164,14 +169,12 @@ export const NoelIsometricRoom: React.FC<NoelIsometricRoomProps> = ({
     }
   }, [pomodoroPhase, pomodoroRunning]);
 
-  // Trigger lightning flash inside the window
   useEffect(() => {
     if (lightningCount > 0) {
-      flashAlphaRef.current = 0.92;
+      flashAlphaRef.current = 0.9;
     }
   }, [lightningCount]);
 
-  // Trigger joyful confetti burst at tree/current position
   useEffect(() => {
     if (celebrateSignal <= celebratedRef.current) return;
     celebratedRef.current = celebrateSignal;
@@ -181,14 +184,14 @@ export const NoelIsometricRoom: React.FC<NoelIsometricRoomProps> = ({
     p.action = 'celebrate';
 
     const colors = ['#FF8FB3', '#FCE6B4', '#9CE0C2', '#A6D8F0', '#FFFFFF'];
-    for (let i = 0; i < 32; i++) {
+    for (let i = 0; i < 36; i++) {
       particlesRef.current.push({
-        x: p.x * 672,
-        y: p.y * 378 - 28,
-        vx: (Math.random() - 0.5) * 3.8,
-        vy: -Math.random() * 3.2 - 1.0,
+        x: p.x,
+        y: p.y - 0.06,
+        vx: (Math.random() - 0.5) * 0.0055,
+        vy: -Math.random() * 0.006 - 0.0018,
         life: 0,
-        maxLife: 78,
+        maxLife: 82,
         kind: 'confetti',
         color: colors[i % colors.length],
         size: 3,
@@ -210,99 +213,169 @@ export const NoelIsometricRoom: React.FC<NoelIsometricRoomProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const W = 672;
-    const H = 378;
-    canvas.width = W;
-    canvas.height = H;
+    // Layer 1: fast exterior storm rain streaks
+    const winDrops: ExteriorDrop[] = Array.from({ length: 130 }, () => ({
+      x: 0.28 + Math.random() * 0.44,
+      y: 0.22 + Math.random() * 0.37,
+      speed: 0.005 + Math.random() * 0.005,
+      len: 0.016 + Math.random() * 0.018,
+      alpha: 0.32 + Math.random() * 0.45,
+    }));
 
-    const winDrops: WindowDrop[] = Array.from({ length: 48 }, () => ({
-      x: (0.388 + Math.random() * 0.062) * W,
-      y: (0.22 + Math.random() * 0.25) * H,
-      speed: 1.9 + Math.random() * 1.8,
-      len: 5 + Math.random() * 6,
-      alpha: 0.35 + Math.random() * 0.45,
+    // Layer 2: slow sliding water beads on the window glass
+    const glassBeads: GlassBead[] = Array.from({ length: 34 }, () => ({
+      x: 0.285 + Math.random() * 0.425,
+      y: 0.23 + Math.random() * 0.34,
+      vy: 0.00028 + Math.random() * 0.00045,
+      wobblePhase: Math.random() * Math.PI * 2,
+      alpha: 0.45 + Math.random() * 0.4,
+    }));
+
+    // Warm floating dust motes near bedside & desk lamps
+    const dustMotes: DustMote[] = Array.from({ length: 18 }, (_, idx) => ({
+      x: (idx % 2 === 0 ? 0.03 : 0.72) + Math.random() * 0.14,
+      y: (idx % 2 === 0 ? 0.50 : 0.42) + Math.random() * 0.16,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.015 + Math.random() * 0.02,
     }));
 
     let animId = 0;
 
     const render = () => {
-      ctx.clearRect(0, 0, W, H);
+      const vw = Math.max(320, Math.round(canvas.clientWidth));
+      const vh = Math.max(200, Math.round(canvas.clientHeight));
+      if (canvas.width !== vw || canvas.height !== vh) {
+        canvas.width = vw;
+        canvas.height = vh;
+      }
+
+      ctx.clearRect(0, 0, vw, vh);
       ctx.imageSmoothingEnabled = false;
+
+      // Exact object-cover projection matching <img className="object-cover object-center" />
+      const coverScale = Math.max(vw / IMG_W, vh / IMG_H);
+      const dispW = IMG_W * coverScale;
+      const dispH = IMG_H * coverScale;
+      const offsetX = (vw - dispW) * 0.5;
+      const offsetY = (vh - dispH) * 0.5;
+      const mapX = (nx: number) => offsetX + nx * dispW;
+      const mapY = (ny: number) => offsetY + ny * dispH;
 
       const p = pigRef.current;
       p.tick += 1;
 
-      // 1. Clipped Storm Rain & Lightning strictly inside the 4 isometric window panes
+      // 1. Clipped 2-Layer Storm Rain + Lightning strictly inside the 3 window bays & outside tree cone
       ctx.save();
       ctx.beginPath();
-      WINDOW_PANES.forEach((pane) => {
-        ctx.moveTo(pane[0][0] * W, pane[0][1] * H);
-        for (let i = 1; i < pane.length; i++) {
-          ctx.lineTo(pane[i][0] * W, pane[i][1] * H);
-        }
-        ctx.closePath();
-      });
-      ctx.clip();
+      for (const [x0, y0, x1, y1] of WINDOW_BAYS) {
+        ctx.rect(mapX(x0), mapY(y0), (x1 - x0) * dispW, (y1 - y0) * dispH);
+      }
+      ctx.moveTo(mapX(TREE_CUTOUT[0][0]), mapY(TREE_CUTOUT[0][1]));
+      ctx.lineTo(mapX(TREE_CUTOUT[1][0]), mapY(TREE_CUTOUT[1][1]));
+      ctx.lineTo(mapX(TREE_CUTOUT[2][0]), mapY(TREE_CUTOUT[2][1]));
+      ctx.closePath();
+      ctx.clip('evenodd');
 
       if (flashAlphaRef.current > 0.02) {
-        ctx.fillStyle = `rgba(219, 234, 254, ${flashAlphaRef.current * 0.72})`;
-        ctx.fillRect(0.38 * W, 0.22 * H, 0.08 * W, 0.26 * H);
+        ctx.fillStyle = `rgba(219, 234, 254, ${flashAlphaRef.current * 0.58})`;
+        ctx.fillRect(mapX(0.28), mapY(0.22), 0.44 * dispW, 0.37 * dispH);
         flashAlphaRef.current *= 0.86;
       }
 
+      // Layer 1: slanted exterior rain streaks
       for (const d of winDrops) {
-        ctx.fillStyle = `rgba(186, 230, 253, ${d.alpha})`;
-        ctx.fillRect(Math.round(d.x), Math.round(d.y), 1, Math.round(d.len));
-        d.x -= d.speed * 0.35;
+        const rx = mapX(d.x);
+        const ry = mapY(d.y);
+        const rLen = d.len * dispH;
+        ctx.strokeStyle = `rgba(186, 230, 253, ${d.alpha})`;
+        ctx.lineWidth = Math.max(1, Math.round(coverScale * 1.4));
+        ctx.beginPath();
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx - rLen * 0.32, ry + rLen);
+        ctx.stroke();
+
+        d.x -= d.speed * 0.32;
         d.y += d.speed;
-        if (d.y > 0.47 * H || d.x < 0.386 * W) {
-          d.y = 0.22 * H + Math.random() * 10;
-          d.x = (0.392 + Math.random() * 0.056) * W;
+        if (d.y > 0.59 || d.x < 0.275) {
+          d.y = 0.21 + Math.random() * 0.02;
+          d.x = 0.285 + Math.random() * 0.435;
+        }
+      }
+
+      // Layer 2: slow water beads sliding on glass
+      const beadSize = Math.max(2, Math.round(coverScale * 2.2));
+      for (const b of glassBeads) {
+        const bx = Math.round(mapX(b.x + Math.sin(p.tick * 0.05 + b.wobblePhase) * 0.001));
+        const by = Math.round(mapY(b.y));
+        ctx.fillStyle = `rgba(224, 242, 254, ${b.alpha})`;
+        ctx.fillRect(bx, by, beadSize, beadSize);
+        ctx.fillStyle = `rgba(147, 197, 253, ${b.alpha * 0.45})`;
+        ctx.fillRect(bx, by - beadSize, Math.max(1, beadSize - 1), beadSize);
+
+        b.y += b.vy;
+        if (b.y > 0.58) {
+          b.y = 0.225 + Math.random() * 0.05;
+          b.x = 0.285 + Math.random() * 0.425;
         }
       }
       ctx.restore();
 
-      // Subtle warm storm lightning bounce on floor near window
-      if (flashAlphaRef.current > 0.15) {
-        ctx.fillStyle = `rgba(191, 219, 254, ${flashAlphaRef.current * 0.08})`;
-        ctx.fillRect(0.35 * W, 0.44 * H, 0.12 * W, 0.16 * H);
+      // Subtle cool lightning bounce across the hardwood floor below window
+      if (flashAlphaRef.current > 0.14) {
+        ctx.fillStyle = `rgba(191, 219, 254, ${flashAlphaRef.current * 0.09})`;
+        ctx.fillRect(mapX(0.32), mapY(0.58), 0.36 * dispW, 0.22 * dispH);
       }
 
-      // 2. Twinkling Noel Fairy Lights & Star Glow
+      // 2. Twinkling Noel Fairy Lights
+      const lightCore = Math.max(2, Math.round(coverScale * 3));
+      const lightGlow = lightCore * 2 + 2;
       for (const lp of LIGHT_POINTS) {
-        const pulse = (Math.sin(p.tick * 0.07 + lp.phase) + 1) * 0.5;
-        if (pulse > 0.25) {
+        const pulse = (Math.sin(p.tick * 0.065 + lp.phase) + 1) * 0.5;
+        if (pulse > 0.2) {
+          const lx = Math.round(mapX(lp.x));
+          const ly = Math.round(mapY(lp.y));
+          ctx.save();
           ctx.fillStyle = lp.color;
-          ctx.globalAlpha = 0.35 + pulse * 0.55;
-          ctx.fillRect(Math.round(lp.x * W) - 1, Math.round(lp.y * H) - 1, 3, 3);
+          ctx.globalAlpha = 0.38 + pulse * 0.55;
+          ctx.fillRect(lx - Math.floor(lightCore / 2), ly - Math.floor(lightCore / 2), lightCore, lightCore);
           ctx.globalAlpha = 0.14 * pulse;
-          ctx.fillRect(Math.round(lp.x * W) - 3, Math.round(lp.y * H) - 3, 7, 7);
-          ctx.globalAlpha = 1;
+          ctx.fillRect(lx - Math.floor(lightGlow / 2), ly - Math.floor(lightGlow / 2), lightGlow, lightGlow);
+          ctx.restore();
         }
       }
 
-      // 3. Hot Cocoa Steam on Study Desk
+      // 3. Warm Floating Dust Motes in Lamp Cones
+      const moteSz = Math.max(2, Math.round(coverScale * 1.8));
+      for (const m of dustMotes) {
+        const mx = Math.round(mapX(m.x + Math.sin(p.tick * m.speed + m.phase) * 0.008));
+        const my = Math.round(mapY(m.y + Math.cos(p.tick * m.speed * 0.8 + m.phase) * 0.008));
+        const alpha = 0.2 + 0.3 * ((Math.sin(p.tick * 0.04 + m.phase) + 1) * 0.5);
+        ctx.fillStyle = `rgba(255, 243, 176, ${alpha})`;
+        ctx.fillRect(mx, my, moteSz, moteSz);
+      }
+
+      // 4. Hot Cocoa Steam on Desk
       if (p.tick % 24 === 0) {
         particlesRef.current.push({
-          x: STEAM_POINT.x * W + (Math.random() - 0.5) * 3,
-          y: STEAM_POINT.y * H,
-          vx: (Math.random() - 0.5) * 0.18,
-          vy: -0.35,
+          x: STEAM_POINT.x + (Math.random() - 0.5) * 0.005,
+          y: STEAM_POINT.y,
+          vx: (Math.random() - 0.5) * 0.0003,
+          vy: -0.0007,
           life: 0,
-          maxLife: 38,
+          maxLife: 42,
           kind: 'steam',
           color: '#FFF8FA',
-          size: 2,
+          size: Math.max(2, Math.round(coverScale * 2.5)),
         });
       }
 
-      // 4. Piggy Isometric Waypoint Walking
+      // 5. Piggy Waypoint Walking
       if (p.queue.length > 0) {
         const wp = p.queue[0];
         const dx = wp.x - p.x;
         const dy = wp.y - p.y;
         const dist = Math.hypot(dx, dy);
-        const speed = 0.0028;
+        const speed = 0.0026;
 
         if (dist <= speed) {
           p.x = wp.x;
@@ -326,27 +399,26 @@ export const NoelIsometricRoom: React.FC<NoelIsometricRoomProps> = ({
           p.action = 'walk';
         }
       } else {
-        // Ambient action particles when arrived
         if (p.action === 'sleep' && p.tick % 32 === 0) {
           particlesRef.current.push({
-            x: p.x * W + 12,
-            y: p.y * H - 18,
-            vx: 0.25,
-            vy: -0.45,
+            x: p.x + 0.015,
+            y: p.y - 0.04,
+            vx: 0.0003,
+            vy: -0.0008,
             life: 0,
-            maxLife: 56,
+            maxLife: 58,
             kind: 'zzz',
             color: '#FCE6B4',
-            size: 10,
+            size: 11,
           });
         } else if (p.action === 'gaze_rain' && p.tick % 36 === 0) {
           particlesRef.current.push({
-            x: p.x * W + (Math.random() - 0.5) * 10,
-            y: p.y * H - 36,
-            vx: 0.05,
-            vy: -0.4,
+            x: p.x + (Math.random() - 0.5) * 0.012,
+            y: p.y - 0.08,
+            vx: 0.0001,
+            vy: -0.0008,
             life: 0,
-            maxLife: 44,
+            maxLife: 46,
             kind: 'heart',
             color: '#FF6B9D',
             size: 6,
@@ -354,35 +426,39 @@ export const NoelIsometricRoom: React.FC<NoelIsometricRoomProps> = ({
         }
       }
 
-      // 5. Render Detailed 32x32 Piggy Mascot
-      drawDetailedPig(ctx, p.x * W, p.y * H, 1.48, p.action, p.dir, p.tick);
+      // 6. Depth-Scaled Detailed 32x32 Piggy Mascot
+      const depthFactor = 0.85 + (p.y - 0.65) * 0.9;
+      const pigScale = Math.max(1.25, coverScale * 2.25 * depthFactor);
+      drawDetailedPig(ctx, mapX(p.x), mapY(p.y), pigScale, p.action, p.dir, p.tick);
 
-      // 6. Update & Render Particles
+      // 7. Update & Render Particles
       particlesRef.current = particlesRef.current.filter((pt) => pt.life < pt.maxLife);
       for (const pt of particlesRef.current) {
         pt.x += pt.vx;
         pt.y += pt.vy;
         if (pt.kind === 'confetti') {
-          pt.vy += 0.06;
+          pt.vy += 0.00016;
         }
         pt.life += 1;
         const alpha = Math.max(0, 1 - pt.life / pt.maxLife);
+        const sx = Math.round(mapX(pt.x));
+        const sy = Math.round(mapY(pt.y));
         ctx.save();
         ctx.globalAlpha = alpha;
         if (pt.kind === 'zzz') {
           ctx.fillStyle = pt.color;
-          ctx.font = 'bold 10px Silkscreen, monospace';
-          ctx.fillText('Zzz', Math.round(pt.x), Math.round(pt.y));
+          ctx.font = `bold ${Math.max(10, Math.round(coverScale * 11))}px Silkscreen, monospace`;
+          ctx.fillText('Zzz', sx, sy);
         } else if (pt.kind === 'heart') {
+          const hSz = Math.max(2, Math.round(coverScale * 2));
           ctx.fillStyle = pt.color;
-          const hx = Math.round(pt.x);
-          const hy = Math.round(pt.y);
-          ctx.fillRect(hx, hy, 2, 2);
-          ctx.fillRect(hx + 3, hy, 2, 2);
-          ctx.fillRect(hx + 1, hy + 2, 3, 2);
+          ctx.fillRect(sx, sy, hSz, hSz);
+          ctx.fillRect(sx + hSz * 2, sy, hSz, hSz);
+          ctx.fillRect(sx + hSz, sy + hSz, hSz, hSz);
         } else {
+          const pSz = Math.max(2, Math.round(pt.size * coverScale * 0.9));
           ctx.fillStyle = pt.color;
-          ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+          ctx.fillRect(sx, sy, pSz, pSz);
         }
         ctx.restore();
       }
@@ -397,8 +473,14 @@ export const NoelIsometricRoom: React.FC<NoelIsometricRoomProps> = ({
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (!interactive || !onSelectWaypoint) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width;
-    const ny = (e.clientY - rect.top) / rect.height;
+    const coverScale = Math.max(rect.width / IMG_W, rect.height / IMG_H);
+    const dispW = IMG_W * coverScale;
+    const dispH = IMG_H * coverScale;
+    const offsetX = (rect.width - dispW) * 0.5;
+    const offsetY = (rect.height - dispH) * 0.5;
+
+    const nx = (e.clientX - rect.left - offsetX) / dispW;
+    const ny = (e.clientY - rect.top - offsetY) / dispH;
 
     const candidates: PigWaypointId[] = ['desk', 'bed', 'tree', 'window', 'hub'];
     let best: PigWaypointId = 'hub';
@@ -416,24 +498,22 @@ export const NoelIsometricRoom: React.FC<NoelIsometricRoomProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-0 bg-[#110E19] flex items-center justify-center overflow-hidden"
+      className="fixed inset-0 z-0 bg-[#110E19] overflow-hidden"
       aria-hidden={!interactive}
     >
-      <div className="relative w-full aspect-video max-h-full max-w-[177.78vh]">
-        <img
-          src="./assets/noel-study-bedroom-iso.png"
-          alt="Phòng Học và Phòng Ngủ Noel 3D Isometric Pixel"
-          className="w-full h-full object-fill select-none pointer-events-none block"
-        />
-        <canvas
-          ref={canvasRef}
-          onClick={handleCanvasClick}
-          className={`absolute inset-0 w-full h-full block ${
-            interactive ? 'cursor-pointer' : 'pointer-events-none'
-          }`}
-          style={{ imageRendering: 'pixelated' }}
-        />
-      </div>
+      <img
+        src="./assets/noel-study-bedroom-iso.png"
+        alt="Phòng Học và Phòng Ngủ Noel Toàn Cảnh Tràn Viền"
+        className="w-full h-full object-cover object-center select-none pointer-events-none block"
+      />
+      <canvas
+        ref={canvasRef}
+        onClick={handleCanvasClick}
+        className={`absolute inset-0 w-full h-full block ${
+          interactive ? 'cursor-pointer' : 'pointer-events-none'
+        }`}
+        style={{ imageRendering: 'pixelated' }}
+      />
     </div>
   );
 };
