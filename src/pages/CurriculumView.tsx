@@ -4,7 +4,6 @@ import { MathText } from '../components/pixel/MathText';
 import { CodeBlock } from '../components/pixel/CodeBlock';
 import { ProfessorBox } from '../components/pixel/ProfessorBox';
 import { PigMood } from '../components/pixel/PigMascot';
-import { FocusOverlay } from '../components/pixel/FocusOverlay';
 import { findNextTargetAfterCompletion, findAdjacentLesson } from '../utils/progression';
 
 interface CurriculumViewProps {
@@ -12,6 +11,7 @@ interface CurriculumViewProps {
   completedTabs: string[];
   onToggleCompleteTab: (tabId: string) => void;
   onPigReact: (mood: PigMood, message: string) => void;
+  onEnterScenery: () => void;
 }
 
 export const CurriculumView: React.FC<CurriculumViewProps> = ({
@@ -19,6 +19,7 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
   completedTabs,
   onToggleCompleteTab,
   onPigReact,
+  onEnterScenery,
 }) => {
   const [selectedPhaseId, setSelectedPhaseId] = useState<string>(data.phases[0].id);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
@@ -42,7 +43,6 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
   const currentPhase = data.phases[currentPhaseIndex] || data.phases[0];
 
   const [selectedTabIndex, setSelectedTabIndex] = useState<number>(0);
-  const [focusMode, setFocusMode] = useState<boolean>(false);
   const [transitionNotice, setTransitionNotice] = useState<string | null>(null);
   const currentTab = currentLesson.tabs[selectedTabIndex] || currentLesson.tabs[0];
 
@@ -189,10 +189,10 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
   );
 
   return (
-    <div className="flex items-start gap-8">
-      {/* Collapsible Notion-Style Desktop Sidebar */}
+    <div className="flex items-start gap-6">
+      {/* Collapsible Notion-Style Glass Desktop Sidebar */}
       {sidebarOpen && (
-        <aside className="hidden lg:block w-64 shrink-0 border-r border-[var(--border)] pr-5 sticky top-18 max-h-[calc(100vh-5.5rem)] overflow-y-auto no-scrollbar">
+        <aside className="hidden lg:block w-64 shrink-0 glass-panel p-3.5 sticky top-18 max-h-[calc(100vh-5.5rem)] overflow-y-auto no-scrollbar">
           {renderCourseModuleTree()}
         </aside>
       )}
@@ -200,11 +200,11 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
       {/* Mobile Slide-Over TOC Drawer */}
       {mobileDrawerOpen && (
         <div
-          className="lg:hidden fixed inset-0 z-50 flex bg-[#151018]/60 backdrop-blur-[1px]"
+          className="lg:hidden fixed inset-0 z-50 flex bg-[#110E19]/70 backdrop-blur-[2px]"
           onClick={() => setMobileDrawerOpen(false)}
         >
           <div
-            className="w-72 max-w-[85vw] h-full overflow-y-auto bg-[var(--bg)] border-r border-[var(--border)] p-4 space-y-4"
+            className="w-72 max-w-[85vw] h-full overflow-y-auto glass-panel border-r border-[var(--glass-border)] p-4 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -224,8 +224,8 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
         </div>
       )}
 
-      {/* Centered Editorial Reading Column */}
-      <article className="flex-1 min-w-0 max-w-3xl mx-auto space-y-8">
+      {/* Centered Editorial Glass Reading Column */}
+      <article className="flex-1 min-w-0 max-w-3xl mx-auto glass-panel p-4 sm:p-6 space-y-8">
         {/* Top Breadcrumb & Controls Row */}
         <header className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -253,10 +253,10 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setFocusMode(true)}
+                onClick={onEnterScenery}
                 className="border border-[var(--border-strong)] bg-[var(--surface)] hover:border-[var(--pig-pink)] font-pixel text-[9px] sm:text-[10px] px-3 py-1.5 text-[var(--ink)] cursor-pointer transition-colors"
               >
-                FOCUS (TRỜI MƯA)
+                👁️ NGẮM PHÒNG
               </button>
               <button
                 type="button"
@@ -510,21 +510,6 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
           </button>
         </footer>
       </article>
-
-      {focusMode && (
-        <FocusOverlay
-          lesson={currentLesson}
-          tabIndex={selectedTabIndex}
-          onSelectTab={setSelectedTabIndex}
-          completedTabs={completedTabs}
-          onCompleteAndAdvance={handleCompleteAndAdvance}
-          onNavigateAdjacent={handleNavigateAdjacent}
-          hasPrev={hasPrev}
-          hasNext={hasNext}
-          transitionNotice={transitionNotice}
-          onClose={() => setFocusMode(false)}
-        />
-      )}
     </div>
   );
 };

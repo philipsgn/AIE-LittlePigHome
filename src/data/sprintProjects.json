@@ -1,0 +1,217 @@
+{
+  "deadline": "2026-12-31",
+  "applyDate": "2027-01-02",
+  "dailyRule": "Mỗi buổi tối ghi 3 dòng: Đã xong / Bị kẹt / Mai làm. Nếu một mục trễ > 1 ngày, cắt theo Cut Line — không đẩy deadline 31/12.",
+  "cvBullets": [
+    {
+      "project": "FootyLab / Pipeline",
+      "template": "Xây pipeline dữ liệu sự kiện bóng đá (DuckDB, Airflow/CI) nạp [N] trận, 3 tầng Bronze/Silver/Gold, test ràng buộc chặn [K] loại lỗi; chạy lại không trùng."
+    },
+    {
+      "project": "FootyLab / xG",
+      "template": "Mô hình xG trên [N] cú sút, chia theo trận; log loss […], ECE […], ablation […] nhóm đặc trưng."
+    },
+    {
+      "project": "FootyLab / Analyst",
+      "template": "Trợ lý text-to-SQL với guardrails; trên [N] câu eval: execution accuracy […], từ chối đúng […], chặn [X/Y] truy vấn nguy hiểm; CI chặn khi metric tụt."
+    },
+    {
+      "project": "VNDataKit",
+      "template": "Thư viện kiểm tra dữ liệu Việt Nam (MST, số, ngày) với [N] test, coverage [X]%."
+    },
+    {
+      "project": "VNExtract",
+      "template": "(Điền theo số liệu thật: n mẫu, trường trích xuất, lỗi nghiêm trọng, p50/p95, phần cứng CPU)."
+    }
+  ],
+  "schedule": [
+    { "date": "2026-12-13", "label": "CN 13/12", "focus": "Chốt scope, kiểm tra giấy phép StatsBomb, tạo repo FootyLab" },
+    { "date": "2026-12-14", "label": "T2 14/12", "focus": "Module A: Ingest StatsBomb subset → Bronze/Silver" },
+    { "date": "2026-12-15", "label": "T3 15/12", "focus": "Module A: Pandera / validation test & hash" },
+    { "date": "2026-12-16", "label": "T4 16/12", "focus": "Module A: Gold DuckDB + Airflow 1 DAG (hoặc Makefile)" },
+    { "date": "2026-12-17", "label": "T5 17/12", "focus": "Module B: xG-Lab baseline logistic, group split theo trận" },
+    { "date": "2026-12-18", "label": "T6 18/12", "focus": "Module B: Metric log loss / Brier / test chặn leakage" },
+    { "date": "2026-12-19", "label": "T7 19/12", "focus": "Module B: Gradient Boosting + reliability diagram & ECE" },
+    { "date": "2026-12-20", "label": "CN 20/12", "focus": "Module B: Ablation 3-4 nhóm + MLflow + 1 trang error analysis" },
+    { "date": "2026-12-21", "label": "T2 21/12", "focus": "Module C: Schema DuckDB, SQL guardrails SELECT-only, Agent" },
+    { "date": "2026-12-22", "label": "T3 22/12", "focus": "Module C: 20 câu eval đầu tiên + test từ chối" },
+    { "date": "2026-12-23", "label": "T4 23/12", "focus": "Module C: Nâng eval 40-60 câu + ~10 câu ngoài dữ liệu & tấn công" },
+    { "date": "2026-12-24", "label": "T5 24/12", "focus": "Module C: Harness 1 lệnh + CI gate chặn tụt accuracy" },
+    { "date": "2026-12-25", "label": "T6 25/12", "focus": "MỐC QUYẾT ĐỊNH: Xong A-C chưa? Chưa → Cut line; Rồi → ForecastFC", "isMilestone": true },
+    { "date": "2026-12-26", "label": "T7 26/12", "focus": "Dự án 2: VNDataKit-lite tách code validator từ VNExtract" },
+    { "date": "2026-12-27", "label": "CN 27/12", "focus": "Dự án 2: Pytest biên/dữ liệu sai + CI + README/release" },
+    { "date": "2026-12-28", "label": "T2 28/12", "focus": "Việc 0: Chốt VNExtract (README, số liệu thật, nhãn trạng thái, GIF)" },
+    { "date": "2026-12-29", "label": "T3 29/12", "focus": "Portfolio 1 trang + draft Write-up (xG-Lab hoặc FootyAnalyst)" },
+    { "date": "2026-12-30", "label": "T4 30/12", "focus": "Write-up final, repo hygiene (gitleaks, LICENSE, nguồn), demo GIF, CV" },
+    { "date": "2026-12-31", "label": "T5 31/12", "focus": "ĐÓNG BĂNG: Rà toàn bộ link & số liệu thật. Không thêm tính năng", "isMilestone": true },
+    { "date": "2027-01-01", "label": "T6 01/01", "focus": "Nghỉ ngơi Tết Dương Lịch" },
+    { "date": "2027-01-02", "label": "T7 02/01", "focus": "NỘP CV ĐỢT 1 (FPT, Viettel, VNG + 20-30 JD đã lọc)", "isMilestone": true }
+  ],
+  "projects": [
+    {
+      "id": "vnextract",
+      "orderLabel": "VIỆC 0",
+      "title": "Chốt VNExtract (Flagship Tài Chính - Kế Toán)",
+      "duration": "1 ngày (Hạn chót: 28/12)",
+      "subtitle": "VNExtract đã triển khai — chỉ cần đóng gói đúng, quét secret và báo cáo số liệu trung thực trước khi nộp CV.",
+      "modules": [
+        {
+          "id": "vne-wrap",
+          "badge": "FLAGSHIP",
+          "title": "Đóng gói README, Số liệu thật & Demo",
+          "days": "1 ngày",
+          "summary": "Gắn nhãn trung thực (có mã nguồn / test offline / đã deploy / đã nghiệm thu live); không ghi 'live' khi chưa có bằng chứng.",
+          "evidencePrompt": "Dán link repo, số mẫu n, p50/p95, phần cứng CPU, link GIF/video 1-3 phút...",
+          "tasks": [
+            { "id": "vne-1", "text": "README: vấn đề, Golden Flow, kiến trúc, GIỚI HẠN hiện tại, cách chạy, dữ liệu mẫu, nhãn trạng thái trung thực" },
+            { "id": "vne-2", "text": "Bảng số liệu thật: n, phạm vi, phần cứng, lệnh tái lập (chưa đo ghi rõ 'chưa đo')" },
+            { "id": "vne-3", "text": "Quét secret & dữ liệu thật trước khi public (gitleaks)" },
+            { "id": "vne-4", "text": "Quay GIF/video demo 1-3 phút", "isDod": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "footylab",
+      "orderLabel": "DỰ ÁN 1",
+      "title": "FootyLab (1 Repo • 3 Module: Pipeline → xG → Text-to-SQL)",
+      "duration": "14 ngày (13/12 → 25/12)",
+      "subtitle": "Dữ liệu mở StatsBomb (events, lineups, matches; chọn 1-2 giải/mùa vài trăm trận). Không đụng dữ liệu tracking hay tips cá cược.",
+      "modules": [
+        {
+          "id": "footy-a",
+          "badge": "MODULE A • 4 NGÀY",
+          "title": "Mini Data Pipeline (DuckDB + Pandera + Airflow)",
+          "days": "14/12 → 16/12",
+          "summary": "Bronze (JSON gốc + hash) → Silver (chuẩn hóa sự kiện & tọa độ) → Gold (trận, cú sút, cầu thủ/trận) trong DuckDB.",
+          "cutLine": "Nếu Airflow ngốn > 1,5 ngày → chuyển ngay sang Makefile + GitHub Actions và ghi rõ là không dùng Airflow.",
+          "evidencePrompt": "Bằng chứng Module A: số trận nạp, link ảnh DAG / log CI, đường dẫn ERD, kết quả test dữ liệu sai bị chặn...",
+          "tasks": [
+            { "id": "fa-0", "text": "Ngày 0: Kiểm tra giấy phép/điều khoản StatsBomb Open Data & tạo cấu trúc repo FootyLab" },
+            { "id": "fa-1", "text": "Bronze (JSON + hash) → Silver (chuẩn hóa tọa độ về 1 hệ) → Gold DuckDB" },
+            { "id": "fa-2", "text": "Pandera (hoặc validator tự viết): kiểm tra tỷ số khớp bàn thắng, tọa độ trong sân, thời gian hợp lệ, số cầu thủ" },
+            { "id": "fa-3", "text": "Airflow (docker compose, 1 DAG, 3-4 task, retry, idempotent) hoặc kích hoạt Cut line Makefile + GH Actions" },
+            { "id": "fa-4", "text": "DoD: Pipeline chạy lại không trùng + test dữ liệu sai cố ý bị chặn + ERD 1 sơ đồ", "isDod": true }
+          ]
+        },
+        {
+          "id": "footy-b",
+          "badge": "MODULE B • 5 NGÀY",
+          "title": "xG-Lab (ML Dự Đoán & Calibration trên CPU)",
+          "days": "17/12 → 20/12",
+          "summary": "Dữ liệu cú sút từ Gold. Bắt buộc chia theo trận (group split) để chống rò rỉ dữ liệu.",
+          "cutLine": "Bỏ FastAPI, bỏ SHAP; giữ bằng được group split + calibration (ECE) + ablation.",
+          "evidencePrompt": "Bằng chứng Module B: log loss, Brier, ECE, số cú sút n, bảng ablation, nhận xét error analysis (kể cả kết quả âm)...",
+          "tasks": [
+            { "id": "fb-1", "text": "Baseline Logistic Regression → Gradient Boosting với chia tập theo trận (group split)" },
+            { "id": "fb-2", "text": "Test tự động chặn rò rỉ dữ liệu theo trận (không cùng 1 trận nằm ở cả train & test)" },
+            { "id": "fb-3", "text": "Đo log loss, Brier score, vẽ reliability diagram + tính ECE (so với xG tham chiếu nếu có)" },
+            { "id": "fb-4", "text": "Ablation 3-4 nhóm đặc trưng + viết 1 trang Error Analysis (loại cú sút sai nhiều nhất)" },
+            { "id": "fb-5", "text": "Lưu thí nghiệm bằng MLflow (+ API FastAPI nhỏ nếu còn giờ)", "isDod": true }
+          ]
+        },
+        {
+          "id": "footy-c",
+          "badge": "MODULE C • 5 NGÀY",
+          "title": "FootyAnalyst (Text-to-SQL Agent + Guardrails + Eval)",
+          "days": "21/12 → 24/12",
+          "summary": "Agent sinh SQL trên DuckDB trả lời kèm SQL + dữ liệu; số liệu do query trả, LLM không tự tính; ngoài dữ liệu → từ chối.",
+          "cutLine": "Bỏ phần báo cáo trận tự động và model local; giữ text-to-SQL + guardrails + eval + CI gate. Đặt trần chi phí API (vài USD).",
+          "evidencePrompt": "Bằng chứng Module C: execution accuracy (dev/test), tỷ lệ từ chối đúng, % chặn DROP/injection, latency p50/p95, tổng chi phí API...",
+          "tasks": [
+            { "id": "fc-1", "text": "SQL Guardrails: chỉ cho phép SELECT, whitelist bảng/cột, timeout, fallback, từ chối ngoài dữ liệu" },
+            { "id": "fc-2", "text": "Xây bộ Eval 40-60 câu (Việt/Anh) tách dev/test + ~10 câu ngoài dữ liệu + ~10 câu tấn công (DROP, prompt injection)" },
+            { "id": "fc-3", "text": "Đo execution accuracy, từ chối đúng, chặn SQL nguy hiểm, chi phí/câu, latency p50/p95 (đặt trần chi phí API)" },
+            { "id": "fc-4", "text": "Harness eval 1 lệnh + GitHub Action CI gate tự chặn merge khi accuracy tụt dưới baseline" },
+            { "id": "fc-5", "text": "DoD: Bảng dev/test + test tấn công bị chặn + CI fail có chủ đích", "isDod": true }
+          ]
+        },
+        {
+          "id": "footy-dod",
+          "badge": "NGHIỆM THU MVP",
+          "title": "Nghiệm Thu Toàn Repo FootyLab (Mốc 25/12)",
+          "days": "25/12",
+          "summary": "Đảm bảo ai tải repo về máy sạch cũng chạy lại được toàn bộ Module A → C chỉ với 1 lệnh.",
+          "evidencePrompt": "Link repo GitHub FootyLab + link demo Hugging Face Spaces / Streamlit / Video dự phòng...",
+          "tasks": [
+            { "id": "fdod-1", "text": "`docker compose up` (hoặc `make demo`) chạy thông Module A → C từ máy sạch", "isDod": true },
+            { "id": "fdod-2", "text": "Mọi số liệu đều kèm n, phần cứng, lệnh tái lập; kết quả âm vẫn báo cáo trung thực" },
+            { "id": "fdod-3", "text": "Ghi rõ nguồn dữ liệu StatsBomb + giấy phép + điều khoản ghi nguồn trong README" },
+            { "id": "fdod-4", "text": "1 demo công khai (Streamlit/HF Spaces) + video GIF dự phòng", "isDod": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vndatakit",
+      "orderLabel": "DỰ ÁN 2",
+      "title": "VNDataKit-lite (Thư Viện Kiểm Tra Dữ Liệu Việt Nam)",
+      "duration": "2 ngày (26/12 → 27/12)",
+      "subtitle": "Tách code kiểm tra định dạng đã có từ VNExtract thành package Python cài được qua CLI `check file.csv`. Chỉ dùng dữ liệu giả.",
+      "modules": [
+        {
+          "id": "vndk-main",
+          "badge": "PACKAGE • 2 NGÀY",
+          "title": "Validator + Pytest + CI Độc Lập",
+          "days": "26/12 → 27/12",
+          "summary": "MST (checksum), số tiền VN `1.234.567,89`, ngày `dd/mm/yyyy`, chuẩn hóa dấu tiếng Việt có kiểm soát.",
+          "cutLine": "Bỏ adapter Pandera và benchmark ~100k dòng nếu thiếu giờ; giữ chắc validator + pytest + CI.",
+          "evidencePrompt": "Bằng chứng VNDataKit-lite: số test pass, coverage %, tốc độ trên 100k dòng + phần cứng CPU, link release GitHub...",
+          "tasks": [
+            { "id": "vk-1", "text": "Cấu trúc `pyproject.toml`, module validator (MST checksum, tiền VN, ngày dd/mm/yyyy, dấu tiếng Việt)" },
+            { "id": "vk-2", "text": "CLI `check file.csv` dùng 100% dữ liệu giả (không chứa dữ liệu cá nhân thật)" },
+            { "id": "vk-3", "text": "Bộ `pytest` (trường hợp biên + dữ liệu sai cố ý) + đo coverage" },
+            { "id": "vk-4", "text": "DoD: GitHub CI xanh + README ví dụ + cài từ máy sạch chạy được (release GitHub / PyPI)", "isDod": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forecastfc",
+      "orderLabel": "DỰ ÁN 3 (+BONUS)",
+      "title": "ForecastFC-lite (Chỉ Làm Nếu Xong A–C Trước 24/12)",
+      "duration": "3 ngày (Tùy chọn)",
+      "optional": true,
+      "subtitle": "Trình bày là dự báo xác suất có hiệu chỉnh (Elo → Poisson), KHÔNG làm kèo hay tips cá cược.",
+      "modules": [
+        {
+          "id": "ffc-main",
+          "badge": "OPTIONAL BONUS",
+          "title": "Elo → Poisson Walk-Forward Backtest",
+          "days": "Nếu dư giờ",
+          "summary": "Walk-forward backtest với metric RPS / log loss, có test chặn rò rỉ dữ liệu tương lai (look-ahead bias).",
+          "evidencePrompt": "Bằng chứng ForecastFC: RPS / log loss so với baseline Elo, xác nhận không look-ahead...",
+          "tasks": [
+            { "id": "ffc-1", "text": "Mô hình Elo → Poisson, walk-forward backtest (metric RPS / log loss)" },
+            { "id": "ffc-2", "text": "Test tự động chặn look-ahead (không nhìn dữ liệu tương lai)" },
+            { "id": "ffc-3", "text": "So sánh trung thực với baseline đơn giản (nếu không thắng Elo vẫn báo cáo rõ)" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cv-pack",
+      "orderLabel": "HỒ SƠ CV",
+      "title": "Gói Hồ Sơ Nộp CV Đợt 1 (30/12 → 02/01/2027)",
+      "duration": "3 ngày (29/12 → 31/12)",
+      "subtitle": "Chuẩn bị đủ vũ khí để gửi CV từ 2/1/2027 cho FPT (Intern/Fresher), Viettel, VNG và các vị trí Junior Data + AI.",
+      "modules": [
+        {
+          "id": "cv-deliverables",
+          "badge": "APPLY KIT",
+          "title": "Checklist Hồ Sơ & Đóng Băng 31/12",
+          "days": "29/12 → 31/12",
+          "summary": "Sau 31/12 đóng băng tính năng, chỉ kiểm tra lại mọi link và con số thật.",
+          "evidencePrompt": "Link GitHub Profile, link bài Write-up (Viblo/dev.to), danh sách công ty nhắm apply...",
+          "tasks": [
+            { "id": "cv-1", "text": "CV 1 trang (định vị 'Data + AI Engineer', chuẩn bị 2 bản: nghiêng Data & nghiêng AI)" },
+            { "id": "cv-2", "text": "Portfolio 1 trang (GitHub Pages hoặc GitHub Profile README) gồm Hero, 3 thẻ dự án, mục 'Giới hạn & điều làm khác đi'" },
+            { "id": "cv-3", "text": "1 bài Technical Write-up 1000-1500 từ (xG-Lab calibration/group split HOẶC FootyAnalyst eval/guardrails)" },
+            { "id": "cv-4", "text": "Ghim 3 repo (VNExtract, FootyLab, VNDataKit) với README chuẩn, LICENSE, gitleaks sạch, CI badge xanh" },
+            { "id": "cv-5", "text": "Cập nhật LinkedIn / ITviec / TopCV khớp 100% CV & lọc sẵn 20-30 tin ứng tuyển (Intern/Fresher/Junior)", "isDod": true }
+          ]
+        }
+      ]
+    }
+  ]
+}

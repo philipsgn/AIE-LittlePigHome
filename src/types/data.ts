@@ -84,3 +84,46 @@ export interface CapstoneDrillsData {
   capstones: CapstoneProject[];
   drills: CodingDrill[];
 }
+
+export interface SprintTask {
+  id: string;
+  text: string;
+  isDod?: boolean;
+}
+
+export interface SprintModule {
+  id: string;
+  badge: string;
+  title: string;
+  days: string;
+  summary: string;
+  cutLine?: string;
+  evidencePrompt: string;
+  tasks: SprintTask[];
+}
+
+export interface SprintProject {
+  id: string;
+  orderLabel: string;
+  title: string;
+  duration: string;
+  optional?: boolean;
+  subtitle: string;
+  modules: SprintModule[];
+}
+
+export interface SprintDayPlan {
+  date: string;
+  label: string;
+  focus: string;
+  isMilestone?: boolean;
+}
+
+export interface SprintData {
+  deadline: string;
+  applyDate: string;
+  dailyRule: string;
+  cvBullets: { project: string; template: string }[];
+  schedule: SprintDayPlan[];
+  projects: SprintProject[];
+}

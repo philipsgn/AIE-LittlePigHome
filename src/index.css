@@ -2,38 +2,44 @@
 @import "katex/dist/katex.min.css";
 
 :root {
-  --bg: #FFF9FB;           /* Hồng phấn sữa thoáng nhẹ */
-  --surface: #FFFFFF;      /* Trắng tinh khiết tối giản */
-  --surface-alt: #FDF1F5;  /* Hồng nhạt cực dịu */
-  --border: #F0D6E0;       /* Kẻ mảnh 1px hồng nhạt */
-  --border-strong: #DFB0C4;
-  --ink: #33202A;          /* Mận trầm dịu dễ đọc */
-  --ink-muted: #7C606D;
-  --pig-pink: #F48FB1;     /* Hồng heo điểm nhấn */
+  --bg: rgba(255, 248, 251, 0.86);
+  --surface: rgba(255, 248, 251, 0.84);
+  --surface-alt: rgba(253, 236, 243, 0.78);
+  --glass-bg: rgba(255, 248, 251, 0.86);
+  --glass-bg-strong: rgba(255, 248, 251, 0.94);
+  --glass-border: rgba(223, 176, 196, 0.72);
+  --border: rgba(223, 176, 196, 0.65);
+  --border-strong: rgba(196, 128, 158, 0.85);
+  --ink: #33202A;
+  --ink-muted: #705462;
+  --pig-pink: #F48FB1;
   --pig-pink-dark: #B84A73;
-  --butter: #FBF0D9;       /* Kem bơ nhạt */
-  --mint: #D7F3E6;         /* Bạc hà nhạt */
-  --sky: #DCEFF9;          /* Xanh trời nhạt */
-  --danger: #E5738A;       /* Hồng đỏ dịu cho bẫy */
-  --code-bg: #1A141E;
+  --butter: rgba(251, 240, 217, 0.88);
+  --mint: rgba(215, 243, 230, 0.88);
+  --sky: rgba(220, 239, 249, 0.88);
+  --danger: #E5738A;
+  --code-bg: rgba(24, 17, 32, 0.92);
   --code-ink: #F8ECF1;
 }
 
 .dark {
-  --bg: #151018;
-  --surface: #1C1520;
-  --surface-alt: #241B29;
-  --border: #33263A;
-  --border-strong: #4D3856;
-  --ink: #F8ECF1;
-  --ink-muted: #AD93A0;
+  --bg: rgba(18, 12, 26, 0.72);
+  --surface: rgba(18, 12, 26, 0.74);
+  --surface-alt: rgba(34, 23, 44, 0.72);
+  --glass-bg: rgba(18, 12, 26, 0.74);
+  --glass-bg-strong: rgba(18, 12, 26, 0.86);
+  --glass-border: rgba(244, 143, 177, 0.28);
+  --border: rgba(244, 143, 177, 0.26);
+  --border-strong: rgba(244, 143, 177, 0.48);
+  --ink: #FCEEF3;
+  --ink-muted: #C5AAB8;
   --pig-pink: #F48FB1;
   --pig-pink-dark: #F7AFC8;
-  --butter: #3A301F;
-  --mint: #1D3B32;
-  --sky: #1E3242;
+  --butter: rgba(66, 52, 32, 0.82);
+  --mint: rgba(26, 62, 52, 0.82);
+  --sky: rgba(28, 52, 72, 0.82);
   --danger: #F07B93;
-  --code-bg: #120D14;
+  --code-bg: rgba(16, 11, 24, 0.88);
   --code-ink: #A7F3D0;
 }
 
@@ -42,7 +48,7 @@
 }
 
 body {
-  background-color: var(--bg);
+  background-color: #110E19;
   color: var(--ink);
   font-family: 'Inter', system-ui, sans-serif;
   margin: 0;
@@ -58,20 +64,41 @@ body {
 }
 
 @layer components {
+  .glass-panel {
+    background-color: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    box-shadow: none;
+  }
+
+  .glass-header {
+    background-color: var(--glass-bg-strong);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-color: var(--glass-border);
+  }
+
   .pixel-box {
-    background-color: var(--surface);
-    border: 1px solid var(--border);
+    background-color: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
     box-shadow: none;
   }
 
   .pixel-box-sm {
-    background-color: var(--surface);
-    border: 1px solid var(--border);
+    background-color: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
     box-shadow: none;
   }
 
   .pixel-code-box {
-    background-color: #1A141E;
+    background-color: var(--code-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     color: #F8ECF1;
     border: 1px solid var(--border-strong);
     box-shadow: none;
@@ -79,10 +106,10 @@ body {
 
   .focus-glass-box {
     background-color: rgba(18, 12, 28, 0.74);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     color: #FCEEF3;
-    border: 1px solid rgba(244, 143, 177, 0.52);
+    border: 1px solid rgba(244, 143, 177, 0.45);
     box-shadow: none;
   }
 
@@ -96,37 +123,6 @@ body {
   .pixel-btn:hover {
     border-color: var(--pig-pink);
   }
-}
-
-.focus-glass-box code {
-  background-color: rgba(244, 143, 177, 0.18) !important;
-  color: #FCE6B4 !important;
-  border-color: rgba(244, 143, 177, 0.5) !important;
-}
-
-.focus-glass-box .pixel-table th {
-  background-color: rgba(244, 143, 177, 0.25);
-  color: #FCE6B4;
-  border-color: rgba(244, 143, 177, 0.45);
-}
-
-.focus-glass-box .pixel-table td {
-  border-color: rgba(244, 143, 177, 0.3);
-  background-color: transparent !important;
-}
-
-.focus-glass-box .pixel-box,
-.focus-glass-box .editorial-callout {
-  background-color: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  color: #FCEEF3 !important;
-  padding: 0 !important;
-}
-
-.focus-glass-box .pixel-box .text-\[var\(--pig-pink-dark\)\],
-.focus-glass-box .editorial-callout .text-\[var\(--pig-pink-dark\)\] {
-  color: #FCE6B4 !important;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -149,7 +145,7 @@ body {
 
 .pixel-table th,
 .pixel-table td {
-  border: 1px solid var(--border);
+  border: 1px solid var(--glass-border);
   padding: 10px 12px;
   vertical-align: top;
 }
