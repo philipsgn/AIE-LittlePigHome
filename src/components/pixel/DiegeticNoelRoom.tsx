@@ -1,6 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { PomodoroPhase } from '../../utils/pomodoro';
-import { AvatarAction, drawManUtdAvatar, drawMiniPlushPiggy } from './UserAvatarSprite';
+import {
+  AvatarAction,
+  AvatarSpritePack,
+  drawManUtdAvatar,
+  drawMiniPlushPiggy,
+  loadAvatarSpritePack,
+} from './UserAvatarSprite';
 import { clampToWalkable, findRoomPath, ROOM_ANCHORS, Vec2 } from './RoomNavMesh';
 
 export type RoomObjectId = 'desk' | 'bookshelf' | 'tree' | 'bed' | 'lamp' | 'bedlamp' | 'cocoa' | 'window';
@@ -244,7 +250,7 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
   const imgRef = useRef<HTMLImageElement | null>(null);
   const fgCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const vistaImgRef = useRef<HTMLImageElement | null>(null);
-  const deskMaskImgRef = useRef<HTMLImageElement | null>(null);
+  const spritePackRef = useRef<AvatarSpritePack | null>(null);
   const roomLightsOnRef = useRef<boolean>(roomLightsOn);
 
   useEffect(() => {
@@ -257,11 +263,7 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
     vista.onload = () => {
       vistaImgRef.current = vista;
     };
-    const mask = new Image();
-    mask.src = './assets/desk-edge-mask.png';
-    mask.onload = () => {
-      deskMaskImgRef.current = mask;
-    };
+    spritePackRef.current = loadAvatarSpritePack();
   }, []);
 
   const [hoveredObj, setHoveredObj] = useState<HotspotDef | null>(null);
@@ -1096,36 +1098,19 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
         }
       }
 
-      // 8. Draw Depth-Scaled High-Res Articulated Man Utd Avatar + Desk-Edge Foreground Occlusion
-      const depthFactor = 0.88 + (a.y - 0.72) * 0.65;
-      const avatarScale = Math.max(1.3, coverScale * 2.05 * depthFactor);
-      const maskImg = deskMaskImgRef.current;
-
-      if (a.action === 'sit_study' && maskImg && maskImg.naturalWidth > 0) {
-        drawManUtdAvatar(
-          fgCtx,
-          mapX(a.x),
-          mapY(a.y),
-          avatarScale,
-          a.action,
-          a.dir,
-          a.tick,
-          'under_desk'
-        );
-        fgCtx.drawImage(maskImg, Math.round(offsetX), Math.round(offsetY), Math.round(dispW), Math.round(dispH));
-        drawManUtdAvatar(
-          fgCtx,
-          mapX(a.x),
-          mapY(a.y),
-          avatarScale,
-          a.action,
-          a.dir,
-          a.tick,
-          'over_desk'
-        );
-      } else {
-        drawManUtdAvatar(fgCtx, mapX(a.x), mapY(a.y), avatarScale, a.action, a.dir, a.tick, 'full');
-      }
+      // 8. Draw Painted Chibi Pixel Art Man Utd Avatar (matched 1:1 to room lighting & proportions)
+      const depthFactor = 0.88 + (a.y - 0.72) * 0.55;
+      drawManUtdAvatar(
+        fgCtx,
+        mapX(a.x),
+        mapY(a.y),
+        coverScale,
+        depthFactor,
+        a.action,
+        a.dir,
+        a.tick,
+        spritePackRef.current
+      );
 
       // 9. Particles
       particlesRef.current = particlesRef.current.filter((pt) => pt.life < pt.maxLife);

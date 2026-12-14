@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pig-pixel-ai-v9';
+const CACHE_NAME = 'pig-pixel-ai-v10';
 const APP_SHELL = [
   './',
   './index.html',
@@ -8,7 +8,12 @@ const APP_SHELL = [
   './assets/noel-study-bedroom-iso.png',
   './assets/noel-room-cutout.png',
   './assets/outdoor-metropolis-night.png',
-  './assets/desk-edge-mask.png',
+  './assets/avatar/idle.png',
+  './assets/avatar/walk1.png',
+  './assets/avatar/walk2.png',
+  './assets/avatar/sit_study.png',
+  './assets/avatar/sit_bed.png',
+  './assets/avatar/sleep.png',
 ];
 
 self.addEventListener('install', (event) => {

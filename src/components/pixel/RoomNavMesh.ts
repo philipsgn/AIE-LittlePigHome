@@ -2,10 +2,10 @@ export type Vec2 = [number, number];
 
 export const ROOM_ANCHORS = {
   chairEntry: [0.662, 0.885] as Vec2,
-  chairSeat: [0.736, 0.895] as Vec2,
-  bedEntry: [0.476, 0.842] as Vec2,
-  bedEdgeSit: [0.415, 0.835] as Vec2,
-  bedSleep: [0.228, 0.692] as Vec2,
+  chairSeat: [0.750, 0.876] as Vec2,
+  bedEntry: [0.476, 0.848] as Vec2,
+  bedEdgeSit: [0.422, 0.875] as Vec2,
+  bedSleep: [0.238, 0.672] as Vec2,
   bookshelfStand: [0.858, 0.932] as Vec2,
   treeStand: [0.585, 0.832] as Vec2,
   windowStand: [0.495, 0.785] as Vec2,
