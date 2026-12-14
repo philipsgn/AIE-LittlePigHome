@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react';
 import { SprintData } from '../types/data';
-import { PigWaypointId } from '../components/pixel/NoelIsometricRoom';
 import { PomodoroState } from '../utils/pomodoro';
 
 interface StandupEntry {
@@ -13,9 +12,6 @@ interface ProjectSprintViewProps {
   data: SprintData;
   checkedIds: string[];
   onToggleCheck: (id: string) => void;
-  activeWaypoint: PigWaypointId;
-  onSelectWaypoint: (wp: PigWaypointId) => void;
-  onEnterScenery: () => void;
   pomodoro: PomodoroState;
 }
 
@@ -34,9 +30,6 @@ export const ProjectSprintView: React.FC<ProjectSprintViewProps> = ({
   data,
   checkedIds,
   onToggleCheck,
-  activeWaypoint,
-  onSelectWaypoint,
-  onEnterScenery,
   pomodoro,
 }) => {
   const todayIso = useMemo(() => getTodayIso(), []);
@@ -137,13 +130,6 @@ export const ProjectSprintView: React.FC<ProjectSprintViewProps> = ({
     return keys.sort().reverse();
   }, [standupMap, todayIso]);
 
-  const waypointButtons: { id: PigWaypointId; label: string }[] = [
-    { id: 'desk', label: '💻 BÀN HỌC' },
-    { id: 'bed', label: '🛏️ GIƯỜNG NGỦ' },
-    { id: 'tree', label: '🎄 CÂY THÔNG' },
-    { id: 'window', label: '🌧️ CỬA SỔ' },
-  ];
-
   const handleCopyBullet = (idx: number, text: string) => {
     navigator.clipboard.writeText(text);
     setCopiedIdx(idx);
@@ -151,110 +137,59 @@ export const ProjectSprintView: React.FC<ProjectSprintViewProps> = ({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Open Breathing Window Over the Living Noel Room + Hero Controls */}
-      <section className="space-y-3">
-        {/* Transparent Window Frame spacer so users admire the Noel Isometric Room right away */}
-        <div
-          onClick={onEnterScenery}
-          className="h-40 sm:h-56 border border-[var(--glass-border)] bg-transparent flex flex-col justify-between p-3 cursor-pointer group transition-colors hover:border-[var(--pig-pink)]"
-          title="Bấm để vào chế độ Ngắm Phòng Noel toàn màn hình"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="glass-panel px-2.5 py-1 font-pixel text-[9px] text-[var(--pig-pink-dark)]">
-              NOEL STUDIO 3D • {daysLeft} NGÀY ĐẾN 31/12/2026
+    <div className="space-y-5">
+      {/* Compact Sprint Metrics & Pomodoro Strip */}
+      <section className="glass-panel p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-pixel text-[10px] px-2 py-0.5 bg-[var(--pig-pink)] text-[#33202A]">
+              CÒN {daysLeft} NGÀY ĐẾN 31/12
             </span>
-            <span className="glass-panel px-2.5 py-1 font-pixel text-[9px] text-[var(--ink)] group-hover:border-[var(--pig-pink)]">
-              👁️ NGẮM PHÒNG
+            <span className="font-pixel text-xs text-[var(--ink)]">
+              SPRINT CORE: {corePct}% ({coreDone}/{coreTotal})
+            </span>
+            <span className="font-pixel text-[9px] px-1.5 py-0.5 bg-[var(--butter)] text-[var(--ink)] border border-[var(--glass-border)]">
+              +BONUS {bonusDone}/{bonusTotal}
             </span>
           </div>
-          <div className="flex justify-end">
-            <span className="glass-panel px-2 py-0.5 text-[10px] text-[var(--ink-muted)]">
-              Tick checklist để Heo Con nhảy ăn mừng bên cây thông!
-            </span>
+          <div className="w-56 sm:w-72 h-1.5 bg-[var(--surface-alt)] mt-2">
+            <div
+              className="h-full bg-[var(--pig-pink)] transition-all duration-300"
+              style={{ width: `${corePct}%` }}
+            />
           </div>
         </div>
 
-        {/* Hero HUD Strip */}
-        <div className="glass-panel p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-pixel text-xs text-[var(--ink)]">
-                  SPRINT 18 NGÀY: {corePct}% ({coreDone}/{coreTotal})
-                </span>
-                <span className="font-pixel text-[9px] px-1.5 py-0.5 bg-[var(--butter)] text-[var(--ink)] border border-[var(--glass-border)]">
-                  +BONUS {bonusDone}/{bonusTotal}
-                </span>
-              </div>
-              <div className="w-52 sm:w-64 h-1.5 bg-[var(--surface-alt)] mt-1.5">
-                <div
-                  className="h-full bg-[var(--pig-pink)] transition-all duration-300"
-                  style={{ width: `${corePct}%` }}
-                />
-              </div>
-            </div>
-
-            {/* Pomodoro 25m Quick Strip */}
-            <div className="flex items-center gap-1.5 px-2.5 py-1 border border-[var(--glass-border)] bg-[var(--surface-alt)]">
-              <span className="font-mono-code text-xs font-bold text-[var(--ink)]">
-                {pomodoro.formattedTime}
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  pomodoro.startStudy();
-                  onSelectWaypoint('desk');
-                }}
-                className="font-pixel text-[9px] px-1.5 py-0.5 bg-[var(--mint)] text-[var(--ink)] cursor-pointer"
-              >
-                {pomodoro.phase === 'studying' && pomodoro.isRunning ? 'ĐANG HỌC' : 'HỌC 25P'}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  pomodoro.startBreak();
-                  onSelectWaypoint('bed');
-                }}
-                className="font-pixel text-[9px] px-1.5 py-0.5 bg-[var(--butter)] text-[var(--ink)] cursor-pointer"
-              >
-                NGỦ 5P
-              </button>
-              {pomodoro.isRunning && (
-                <button
-                  type="button"
-                  onClick={pomodoro.toggleRunning}
-                  className="font-pixel text-[9px] px-1.5 py-0.5 border border-[var(--glass-border)] text-[var(--ink)] cursor-pointer"
-                >
-                  PAUSE
-                </button>
-              )}
-              <span className="text-[10px] text-[var(--ink-muted)] font-mono-code ml-1">
-                #{pomodoro.completedSessions}
-              </span>
-            </div>
-          </div>
-
-          {/* 4 Quick Piggy Movement Waypoints */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            {waypointButtons.map((wp) => {
-              const active = activeWaypoint === wp.id;
-              return (
-                <button
-                  key={wp.id}
-                  type="button"
-                  onClick={() => onSelectWaypoint(wp.id)}
-                  className={`pixel-btn font-pixel text-[9px] px-2.5 py-1.5 ${
-                    active
-                      ? 'bg-[var(--pig-pink)] text-[#33202A] border-[var(--pig-pink)]'
-                      : 'bg-[var(--surface)] text-[var(--ink)]'
-                  }`}
-                >
-                  {wp.label}
-                </button>
-              );
-            })}
-          </div>
+        <div className="flex items-center gap-1.5 px-2.5 py-1.5 border border-[var(--glass-border)] bg-[var(--surface-alt)]">
+          <span className="font-mono-code text-xs font-bold text-[var(--ink)]">
+            {pomodoro.formattedTime}
+          </span>
+          <button
+            type="button"
+            onClick={pomodoro.startStudy}
+            className="font-pixel text-[9px] px-2 py-0.5 bg-[var(--mint)] text-[var(--ink)] cursor-pointer"
+          >
+            {pomodoro.phase === 'studying' && pomodoro.isRunning ? 'ĐANG HỌC' : 'HỌC 25P'}
+          </button>
+          <button
+            type="button"
+            onClick={pomodoro.startBreak}
+            className="font-pixel text-[9px] px-2 py-0.5 bg-[var(--butter)] text-[var(--ink)] cursor-pointer"
+          >
+            NGỦ 5P
+          </button>
+          {pomodoro.isRunning && (
+            <button
+              type="button"
+              onClick={pomodoro.toggleRunning}
+              className="font-pixel text-[9px] px-1.5 py-0.5 border border-[var(--glass-border)] text-[var(--ink)] cursor-pointer"
+            >
+              PAUSE
+            </button>
+          )}
+          <span className="text-[10px] text-[var(--ink-muted)] font-mono-code ml-1">
+            #{pomodoro.completedSessions}
+          </span>
         </div>
       </section>
 

@@ -11,7 +11,6 @@ interface CurriculumViewProps {
   completedTabs: string[];
   onToggleCompleteTab: (tabId: string) => void;
   onPigReact: (mood: PigMood, message: string) => void;
-  onEnterScenery: () => void;
 }
 
 export const CurriculumView: React.FC<CurriculumViewProps> = ({
@@ -19,7 +18,6 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
   completedTabs,
   onToggleCompleteTab,
   onPigReact,
-  onEnterScenery,
 }) => {
   const [selectedPhaseId, setSelectedPhaseId] = useState<string>(data.phases[0].id);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
@@ -192,7 +190,7 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
     <div className="flex items-start gap-6">
       {/* Collapsible Notion-Style Glass Desktop Sidebar */}
       {sidebarOpen && (
-        <aside className="hidden lg:block w-64 shrink-0 glass-panel p-3.5 sticky top-18 max-h-[calc(100vh-5.5rem)] overflow-y-auto no-scrollbar">
+        <aside className="hidden lg:block w-60 shrink-0 glass-panel p-3.5 sticky top-2 max-h-[74vh] overflow-y-auto no-scrollbar">
           {renderCourseModuleTree()}
         </aside>
       )}
@@ -251,13 +249,6 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
             </div>
 
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={onEnterScenery}
-                className="border border-[var(--border-strong)] bg-[var(--surface)] hover:border-[var(--pig-pink)] font-pixel text-[9px] sm:text-[10px] px-3 py-1.5 text-[var(--ink)] cursor-pointer transition-colors"
-              >
-                👁️ NGẮM PHÒNG
-              </button>
               <button
                 type="button"
                 onClick={handleCompleteAndAdvance}

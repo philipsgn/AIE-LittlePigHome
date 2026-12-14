@@ -9,15 +9,19 @@ import {
   CapstoneDrillsData,
   SprintData,
 } from './types/data';
-import { PixelLayout, ActiveZone, AmbientScene } from './components/pixel/PixelLayout';
+import {
+  DiegeticNoelRoom,
+  OutdoorView,
+  RoomObjectId,
+} from './components/pixel/DiegeticNoelRoom';
 import { PigMood } from './components/pixel/PigMascot';
-import { NoelIsometricRoom, PigWaypointId } from './components/pixel/NoelIsometricRoom';
-import { RainySceneCanvas } from './components/pixel/RainySceneCanvas';
 import { CurriculumView } from './pages/CurriculumView';
 import { PracticeHubView } from './pages/PracticeHubView';
 import { ProjectSprintView } from './pages/ProjectSprintView';
 import { RainAudioEngine } from './utils/rainAudio';
 import { usePomodoroTimer } from './utils/pomodoro';
+
+type ActiveModal = 'theory' | 'practice' | 'projects' | null;
 
 const curriculumData = curriculumRaw as CurriculumData;
 const interviewData = interviewRaw as InterviewQuestion[];
@@ -61,8 +65,9 @@ function getTodayIso(): string {
 }
 
 export function App() {
-  const [activeZone, setActiveZone] = useState<ActiveZone>('theory');
-  // Default = Warm Cozy Night Glass (darkMode true unless explicitly switched to '0')
+  const [activeModal, setActiveModal] = useState<ActiveModal>(null);
+  const [menuOpen, setMenuOpen] = useState<boolean>(false);
+  const [showTodayHint, setShowTodayHint] = useState<boolean>(false);
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
       return localStorage.getItem('pig_pixel_dark') !== '0';
@@ -71,12 +76,14 @@ export function App() {
     }
   });
 
-  const [ambientScene, setAmbientScene] = useState<AmbientScene>('noel');
-  const [sceneryMode, setSceneryMode] = useState<boolean>(false);
-  const [activeWaypoint, setActiveWaypoint] = useState<PigWaypointId>('desk');
+  const [outdoorView, setOutdoorView] = useState<OutdoorView>('city');
   const [audioOn, setAudioOn] = useState<boolean>(true);
   const [lightningCount, setLightningCount] = useState<number>(0);
   const [celebrateSignal, setCelebrateSignal] = useState<number>(0);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [commandTarget, setCommandTarget] = useState<{ obj: RoomObjectId; nonce: number } | null>(
+    null
+  );
 
   const [completedTabs, toggleCompleteTab] = useLocalStorageArray('pig_pixel_completed_tabs');
   const [masteredQuestions, toggleMasteredQuestion] = useLocalStorageArray('pig_pixel_mastered_q');
@@ -88,32 +95,23 @@ export function App() {
     []
   );
 
-  const [pigMood, setPigMood] = useState<PigMood>('idle');
-  const [pigStatusText, setPigStatusText] = useState<string>(
-    'Heo Con & Giáo Sư AI sẵn sàng chinh phục Sprint 18 ngày!'
-  );
+  const pct = totalTabsCount > 0 ? Math.round((completedTabs.length / totalTabsCount) * 100) : 0;
+  const lvl = Math.floor((completedTabs.length * 100) / 500) + 1;
+
+  const toastTimerRef = useRef<number | null>(null);
+  const showToast = useCallback((msg: string) => {
+    setToastMsg(msg);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToastMsg(null), 2800);
+  }, []);
+
+  const pomodoro = usePomodoroTimer(() => {
+    setCelebrateSignal((n) => n + 1);
+    showToast('⏱️ Xong phiên Pomodoro 25 phút! Nghỉ ngơi 5 phút trên giường nhé!');
+  });
 
   const rainEngineRef = useRef<RainAudioEngine | null>(null);
 
-  const handlePomodoroDone = useCallback(() => {
-    setCelebrateSignal((n) => n + 1);
-    setActiveWaypoint('tree');
-    setPigMood('happy');
-    setPigStatusText('Hoàn thành 25 phút tập trung! Heo Con nghỉ ngơi 5 phút nhé!');
-  }, []);
-
-  const pomodoro = usePomodoroTimer(handlePomodoroDone);
-
-  // Sync Pomodoro phase -> Piggy isometric waypoint
-  useEffect(() => {
-    if (pomodoro.phase === 'studying' && pomodoro.isRunning) {
-      setActiveWaypoint('desk');
-    } else if (pomodoro.phase === 'break' && pomodoro.isRunning) {
-      setActiveWaypoint('bed');
-    }
-  }, [pomodoro.phase, pomodoro.isRunning]);
-
-  // Persistent single RainAudioEngine across all 3 tabs
   useEffect(() => {
     const engine = new RainAudioEngine();
     engine.setLightningCallback(() => setLightningCount((c) => c + 1));
@@ -128,19 +126,21 @@ export function App() {
     };
   }, []);
 
-  const handleToggleAudio = () => {
+  const handleToggleAudio = useCallback(() => {
     const engine = rainEngineRef.current;
     engine?.unlock();
     setAudioOn((prev) => {
       const next = !prev;
       if (next) {
         engine?.start(0.92, 0.72, 0.85, 'storm');
+        showToast('🌧️ Đã bật tiếng mưa bão ngoài cửa sổ');
       } else {
         engine?.stop();
+        showToast('🔇 Đã tắt âm thanh mưa');
       }
       return next;
     });
-  };
+  }, [showToast]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -161,44 +161,90 @@ export function App() {
     }
   }, [darkMode]);
 
+  // ESC closes open modal or quick menu cleanly
   useEffect(() => {
-    if (completedTabs.length > 0 && completedTabs.length === totalTabsCount) {
-      setPigMood('graduated');
-      setPigStatusText('CHÚC MỪNG! Heo Con đã tốt nghiệp 100% lộ trình AI Engineer!');
-    }
-  }, [completedTabs.length, totalTabsCount]);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (menuOpen) setMenuOpen(false);
+        else if (activeModal) setActiveModal(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeModal, menuOpen]);
 
-  const handlePigReact = (mood: PigMood, message: string) => {
-    setPigMood(mood);
-    setPigStatusText(message);
-    if (mood === 'happy' || mood === 'graduated') {
-      setCelebrateSignal((n) => n + 1);
-    }
-    setTimeout(() => {
-      setPigMood(
-        completedTabs.length === totalTabsCount && totalTabsCount > 0 ? 'graduated' : 'idle'
-      );
-    }, 3500);
-  };
+  const handlePigReact = useCallback(
+    (mood: PigMood, message: string) => {
+      if (mood === 'happy' || mood === 'graduated') {
+        setCelebrateSignal((n) => n + 1);
+      }
+      showToast(message);
+    },
+    [showToast]
+  );
 
   const handleToggleSprintCheck = (taskId: string) => {
     const wasChecked = sprintChecked.includes(taskId);
     toggleSprintCheckRaw(taskId);
     if (!wasChecked) {
-      setActiveWaypoint('tree');
       setCelebrateSignal((n) => n + 1);
-      handlePigReact('happy', 'Tuyệt vời! Vừa xong 1 hạng mục Sprint 18 ngày!');
+      showToast('🎄 Tuyệt vời! Vừa xong 1 hạng mục Sprint 18 ngày!');
     }
   };
+
+  // Triggered when the MU avatar physically arrives at the clicked object in the room
+  const handleActivateObject = useCallback(
+    (obj: RoomObjectId) => {
+      switch (obj) {
+        case 'desk':
+          setActiveModal('theory');
+          break;
+        case 'bookshelf':
+          setActiveModal('practice');
+          break;
+        case 'tree':
+          setActiveModal('projects');
+          break;
+        case 'bed':
+          pomodoro.startBreak();
+          showToast('🛏️ Nằm nghỉ ngơi 5:00 bên cạnh chú Heo Bông...');
+          break;
+        case 'lamp':
+          pomodoro.toggleRunning();
+          showToast(
+            pomodoro.isRunning
+              ? '💡 Đã tạm dừng đèn Pomodoro 25:00'
+              : '💡 Bật đèn bàn — Bắt đầu phiên tập trung 25:00!'
+          );
+          break;
+        case 'cocoa':
+          showToast('☕ Nhấp một ngụm cacao nóng giữ ấm bụng nào!');
+          break;
+        case 'window':
+          handleToggleAudio();
+          break;
+      }
+    },
+    [pomodoro, showToast, handleToggleAudio]
+  );
 
   const todayPlan = useMemo(() => {
     const today = getTodayIso();
     return sprintData.schedule.find((d) => d.date === today) || sprintData.schedule[0];
   }, []);
 
+  const modalTitle =
+    activeModal === 'theory'
+      ? '🖥️ MÁY TÍNH • LÍ THUYẾT (82 BÀI COURSERA)'
+      : activeModal === 'practice'
+      ? '📚 KỆ SÁCH • THỰC HÀNH (938 CÂU HỎI & 10 DRILLS)'
+      : activeModal === 'projects'
+      ? '🎄 CÂY THÔNG • PROJECT SPRINT 18 NGÀY'
+      : '';
+
   return (
     <div
-      className="min-h-screen relative"
+      className="min-h-screen relative overflow-hidden"
       onPointerDown={() => {
         if (audioOn) rainEngineRef.current?.unlock();
       }}
@@ -206,147 +252,228 @@ export function App() {
         if (audioOn) rainEngineRef.current?.unlock();
       }}
     >
-      {/* Persistent Cozy Rainy World Backdrop (Always Alive Behind Every Tab) */}
-      {ambientScene === 'noel' ? (
-        <NoelIsometricRoom
-          activeWaypoint={activeWaypoint}
-          onSelectWaypoint={setActiveWaypoint}
-          pomodoroPhase={pomodoro.phase}
-          pomodoroRunning={pomodoro.isRunning}
-          celebrateSignal={celebrateSignal}
-          lightningCount={lightningCount}
-          interactive={sceneryMode}
-        />
-      ) : (
-        <RainySceneCanvas
-          scene={ambientScene}
-          rainIntensity={0.92}
-          windStrength={0.72}
-          lightningCount={lightningCount}
-        />
-      )}
-
-      <PixelLayout
-        activeZone={activeZone}
-        onSelectZone={setActiveZone}
-        ambientScene={ambientScene}
-        onChangeScene={setAmbientScene}
-        audioOn={audioOn}
-        onToggleAudio={handleToggleAudio}
-        pomodoro={pomodoro}
-        sceneryMode={sceneryMode}
-        onToggleScenery={() => setSceneryMode((s) => !s)}
+      {/* 100% Full-Bleed Diegetic Interactive Room */}
+      <DiegeticNoelRoom
+        outdoorView={outdoorView}
         darkMode={darkMode}
-        onToggleDark={() => setDarkMode((d) => !d)}
-        completedTabsCount={completedTabs.length}
-        totalTabsCount={totalTabsCount}
-        pigMood={pigMood}
-        pigStatusText={pigStatusText}
-      >
-        {sceneryMode ? (
-          <div className="fixed bottom-4 inset-x-3 sm:inset-x-6 z-30 max-w-4xl mx-auto pointer-events-auto">
-            <div className="glass-panel p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="min-w-0">
-                <div className="font-pixel text-[9px] text-[var(--pig-pink-dark)]">
-                  {todayPlan.label} · MỤC TIÊU HÔM NAY
-                </div>
-                <p className="text-xs text-[var(--ink)] font-medium truncate mt-0.5">
-                  {todayPlan.focus}
-                </p>
+        pomodoroPhase={pomodoro.phase}
+        pomodoroRunning={pomodoro.isRunning}
+        celebrateSignal={celebrateSignal}
+        lightningCount={lightningCount}
+        disabled={activeModal !== null}
+        onActivateObject={handleActivateObject}
+        commandTarget={commandTarget}
+      />
+
+      {/* Minimalist Top-Left Whisper Badge */}
+      <div className="fixed top-3 left-3 sm:top-4 sm:left-4 z-30 flex flex-col items-start gap-1.5">
+        <button
+          type="button"
+          onClick={() => setShowTodayHint((v) => !v)}
+          className="glass-panel px-2.5 py-1.5 font-pixel text-[10px] text-[var(--ink)] hover:border-[var(--pig-pink)] cursor-pointer transition-colors"
+          title="Xem mục tiêu Sprint hôm nay"
+        >
+          LV.{lvl} · {pct}%
+        </button>
+
+        {showTodayHint && activeModal === null && (
+          <div className="glass-panel px-3 py-2 max-w-[260px] text-xs space-y-1">
+            <div className="font-pixel text-[9px] text-[var(--pig-pink-dark)]">
+              {todayPlan.label} · MỤC TIÊU HÔM NAY
+            </div>
+            <div className="text-[11px] text-[var(--ink)] leading-snug">{todayPlan.focus}</div>
+          </div>
+        )}
+      </div>
+
+      {/* Ultra-Minimal Floating Top-Right Pill */}
+      <div className="fixed top-3 right-3 sm:top-4 sm:right-4 z-30 flex flex-col items-end gap-2">
+        <div className="glass-panel p-1 flex items-center gap-1">
+          <button
+            type="button"
+            onClick={pomodoro.toggleRunning}
+            className={`px-2 py-1 font-mono-code text-[11px] font-bold cursor-pointer transition-colors ${
+              pomodoro.isRunning
+                ? 'bg-[var(--pig-pink)] text-[#33202A]'
+                : 'text-[var(--ink)] hover:bg-[var(--surface-alt)]'
+            }`}
+            title="Bắt đầu / Tạm dừng Pomodoro 25:00"
+          >
+            ⏱ {pomodoro.formattedTime}
+          </button>
+          <button
+            type="button"
+            onClick={handleToggleAudio}
+            className="px-2 py-1 font-pixel text-[10px] text-[var(--ink)] hover:bg-[var(--surface-alt)] cursor-pointer"
+            title="Bật/Tắt tiếng mưa bão"
+          >
+            {audioOn ? '🔊' : '🔇'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setDarkMode((d) => !d)}
+            className="px-2 py-1 font-pixel text-[10px] text-[var(--ink)] hover:bg-[var(--surface-alt)] cursor-pointer"
+            title="Đổi Trời Đêm / Chiều Mưa & Kính"
+          >
+            {darkMode ? '☀' : '🌙'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMenuOpen((m) => !m)}
+            className={`px-2.5 py-1 font-pixel text-[10px] cursor-pointer transition-colors ${
+              menuOpen
+                ? 'bg-[var(--pig-pink)] text-[#33202A]'
+                : 'text-[var(--ink)] hover:bg-[var(--surface-alt)]'
+            }`}
+            title="Menu nhanh & Đổi cảnh cửa sổ"
+          >
+            ☰
+          </button>
+        </div>
+
+        {/* Compact Quick Menu Popover */}
+        {menuOpen && (
+          <div className="glass-panel p-3 w-64 space-y-3">
+            <div className="space-y-1">
+              <div className="font-pixel text-[9px] text-[var(--pig-pink-dark)] pb-1 border-b border-[var(--glass-border)]">
+                MỞ NHANH TRONG PHÒNG
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setActiveModal('theory');
+                  setCommandTarget({ obj: 'desk', nonce: Date.now() });
+                }}
+                className="w-full text-left px-2 py-1.5 text-xs text-[var(--ink)] hover:bg-[var(--surface-alt)] cursor-pointer"
+              >
+                🖥️ Lí thuyết (82 Bài Coursera)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setActiveModal('practice');
+                  setCommandTarget({ obj: 'bookshelf', nonce: Date.now() });
+                }}
+                className="w-full text-left px-2 py-1.5 text-xs text-[var(--ink)] hover:bg-[var(--surface-alt)] cursor-pointer"
+              >
+                📚 Thực hành (938 Q&A & Drills)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setActiveModal('projects');
+                  setCommandTarget({ obj: 'tree', nonce: Date.now() });
+                }}
+                className="w-full text-left px-2 py-1.5 text-xs text-[var(--ink)] hover:bg-[var(--surface-alt)] cursor-pointer"
+              >
+                🎄 Project Sprint 18 Ngày
+              </button>
+            </div>
 
-              <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                {ambientScene === 'noel' && (
-                  <>
-                    {(
-                      [
-                        { id: 'desk', label: '💻 Bàn' },
-                        { id: 'bed', label: '🛏️ Giường' },
-                        { id: 'tree', label: '🎄 Thông' },
-                        { id: 'window', label: '🌧️ Cửa sổ' },
-                      ] as { id: PigWaypointId; label: string }[]
-                    ).map((wp) => (
-                      <button
-                        key={wp.id}
-                        type="button"
-                        onClick={() => setActiveWaypoint(wp.id)}
-                        className={`pixel-btn font-pixel text-[8px] px-2 py-1 ${
-                          activeWaypoint === wp.id
-                            ? 'bg-[var(--pig-pink)] text-[#33202A]'
-                            : 'bg-[var(--surface)] text-[var(--ink)]'
-                        }`}
-                      >
-                        {wp.label}
-                      </button>
-                    ))}
-                  </>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    pomodoro.startStudy();
-                    setActiveWaypoint('desk');
-                  }}
-                  className="pixel-btn font-pixel text-[8px] px-2 py-1 bg-[var(--mint)] text-[var(--ink)]"
-                >
-                  HỌC 25P
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    pomodoro.startBreak();
-                    setActiveWaypoint('bed');
-                  }}
-                  className="pixel-btn font-pixel text-[8px] px-2 py-1 bg-[var(--butter)] text-[var(--ink)]"
-                >
-                  NGỦ 5P
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSceneryMode(false)}
-                  className="pixel-btn font-pixel text-[9px] px-2.5 py-1 bg-[var(--pig-pink)] text-[#33202A]"
-                >
-                  QUAY LẠI HỌC
-                </button>
+            <div className="space-y-1.5">
+              <div className="font-pixel text-[9px] text-[var(--ink-muted)] pb-1 border-b border-[var(--glass-border)]">
+                KHUNG CẢNH NGOÀI CỬA SỔ
+              </div>
+              <div className="grid grid-cols-3 gap-1">
+                {(
+                  [
+                    { id: 'city', label: '🏙️ ĐÊM' },
+                    { id: 'saigon', label: '🌧️ SÀI GÒN' },
+                    { id: 'mountain', label: '⛰️ NÚI' },
+                  ] as { id: OutdoorView; label: string }[]
+                ).map((v) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    onClick={() => {
+                      setOutdoorView(v.id);
+                      showToast(`Đã đổi cảnh ngoài cửa sổ: ${v.label}`);
+                    }}
+                    className={`font-pixel text-[8px] py-1.5 border cursor-pointer ${
+                      outdoorView === v.id
+                        ? 'bg-[var(--pig-pink)] text-[#33202A] border-[var(--pig-pink)]'
+                        : 'bg-[var(--surface)] text-[var(--ink)] border-[var(--glass-border)]'
+                    }`}
+                  >
+                    {v.label}
+                  </button>
+                ))}
               </div>
             </div>
+
+            <div className="text-[10px] text-[var(--ink-muted)] leading-snug pt-1 border-t border-[var(--glass-border)]">
+              💡 Mẹo: Chạm trực tiếp đồ vật trong phòng hoặc vuốt ngang trên điện thoại để đi lại!
+            </div>
           </div>
-        ) : (
-          <>
-            {activeZone === 'theory' && (
-              <CurriculumView
-                data={curriculumData}
-                completedTabs={completedTabs}
-                onToggleCompleteTab={toggleCompleteTab}
-                onPigReact={handlePigReact}
-                onEnterScenery={() => setSceneryMode(true)}
-              />
-            )}
-            {activeZone === 'practice' && (
-              <PracticeHubView
-                questions={interviewData}
-                masteredIds={masteredQuestions}
-                onToggleMastered={toggleMasteredQuestion}
-                capstoneData={capstoneData}
-                completedDrills={completedDrills}
-                onToggleDrill={toggleDrill}
-              />
-            )}
-            {activeZone === 'projects' && (
-              <ProjectSprintView
-                data={sprintData}
-                checkedIds={sprintChecked}
-                onToggleCheck={handleToggleSprintCheck}
-                activeWaypoint={activeWaypoint}
-                onSelectWaypoint={setActiveWaypoint}
-                onEnterScenery={() => setSceneryMode(true)}
-                pomodoro={pomodoro}
-              />
-            )}
-          </>
         )}
-      </PixelLayout>
+      </div>
+
+      {/* Subtle Bottom Feedback Toast */}
+      {toastMsg && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none glass-panel px-4 py-2 text-xs text-[var(--ink)] font-medium whitespace-nowrap max-w-[92vw] truncate">
+          {toastMsg}
+        </div>
+      )}
+
+      {/* Centered Clean Glass Modal when Interacting with Desk / Bookshelf / Christmas Tree */}
+      {activeModal !== null && (
+        <div
+          className="fixed inset-0 z-40 flex items-center justify-center p-2.5 sm:p-6 bg-[#0B0812]/55 backdrop-blur-[2px]"
+          onClick={() => setActiveModal(null)}
+        >
+          <div
+            className="w-full max-w-6xl max-h-[90vh] flex flex-col glass-panel border border-[var(--border-strong)] overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Bar */}
+            <div className="glass-header px-4 py-2.5 border-b flex items-center justify-between gap-3 shrink-0">
+              <span className="font-pixel text-[10px] sm:text-xs text-[var(--pig-pink-dark)] truncate">
+                {modalTitle}
+              </span>
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="border border-[var(--border-strong)] bg-[var(--surface)] hover:border-[var(--pig-pink)] px-3 py-1 font-pixel text-[9px] text-[var(--ink)] cursor-pointer shrink-0"
+              >
+                ✕ VỀ PHÒNG
+              </button>
+            </div>
+
+            {/* Scrollable Study / Sprint Content */}
+            <div className="flex-1 overflow-y-auto p-3 sm:p-5">
+              {activeModal === 'theory' && (
+                <CurriculumView
+                  data={curriculumData}
+                  completedTabs={completedTabs}
+                  onToggleCompleteTab={toggleCompleteTab}
+                  onPigReact={handlePigReact}
+                />
+              )}
+              {activeModal === 'practice' && (
+                <PracticeHubView
+                  questions={interviewData}
+                  masteredIds={masteredQuestions}
+                  onToggleMastered={toggleMasteredQuestion}
+                  capstoneData={capstoneData}
+                  completedDrills={completedDrills}
+                  onToggleDrill={toggleDrill}
+                />
+              )}
+              {activeModal === 'projects' && (
+                <ProjectSprintView
+                  data={sprintData}
+                  checkedIds={sprintChecked}
+                  onToggleCheck={handleToggleSprintCheck}
+                  pomodoro={pomodoro}
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
