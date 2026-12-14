@@ -71,7 +71,7 @@ export function drawManUtdAvatar(
   const s = scale;
 
   // Ground contact shadow
-  if (action !== 'sleep') {
+  if (action !== 'sleep' && action !== 'sit_study') {
     ctx.fillStyle = 'rgba(14, 10, 20, 0.42)';
     ctx.fillRect(Math.round(-10 * s), Math.round(-1.5 * s), Math.round(20 * s), Math.round(3 * s));
     ctx.fillStyle = 'rgba(14, 10, 20, 0.20)';
@@ -79,6 +79,13 @@ export function drawManUtdAvatar(
   }
 
   ctx.scale(dir, 1);
+
+  if (action === 'sit_study') {
+    ctx.fillStyle = 'rgba(14, 10, 20, 0.36)';
+    ctx.fillRect(Math.round(3 * s), Math.round(-1.5 * s), Math.round(15 * s), Math.round(3 * s));
+    ctx.fillStyle = 'rgba(14, 10, 20, 0.18)';
+    ctx.fillRect(Math.round(2 * s), Math.round(0 * s), Math.round(17 * s), Math.round(2 * s));
+  }
 
   // Sleeping horizontally on the pink quilted bed
   if (action === 'sleep') {
@@ -137,15 +144,27 @@ export function drawManUtdAvatar(
 
   // === LEGS, SHORTS & BAREFEET (1m7 80kg sturdy athletic calves/thighs) ===
   if (action === 'sit_study') {
-    // Sitting thighs + tucked bare feet
-    px(ctx, -7, -15, 14, 7, MU.outline, s);
-    px(ctx, -6, -14, 12, 5, MU.shortsBlack, s);
-    px(ctx, -4, -14, 7, 2, MU.shortsHi, s);
-    // Lower calves & bare feet
-    px(ctx, 2, -9, 4, 7, MU.skinBase, s);
-    px(ctx, 2, -8, 1, 5, MU.skinShade, s);
-    px(ctx, 2, -3, 7, 3, MU.skinBase, s);
-    px(ctx, 7, -2, 2, 2, MU.skinLight, s); // bare toes
+    // Seamless waist overlap (-20 connects into jersey -18), 90-degree bent knees & both bare feet on floor
+    // Back thigh, knee & calf under desk
+    px(ctx, -4, -20, 15, 7, MU.shortsDark, s);
+    px(ctx, 8, -14, 5, 11, MU.outline, s);
+    px(ctx, 9, -13, 3, 10, MU.skinShade, s);
+    px(ctx, 8, -4, 9, 4, MU.outline, s);
+    px(ctx, 9, -3, 7, 2, MU.skinShade, s);
+    px(ctx, 14, -3, 2, 2, MU.skinBase, s);
+
+    // Front thigh resting cleanly on oak chair cushion + front calf & barefoot
+    px(ctx, -7, -20, 17, 8, MU.outline, s);
+    px(ctx, -6, -19, 15, 6, MU.shortsBlack, s);
+    px(ctx, -4, -19, 10, 2, MU.shortsHi, s);
+
+    px(ctx, 4, -14, 6, 11, MU.outline, s);
+    px(ctx, 5, -13, 4, 10, MU.skinBase, s);
+    px(ctx, 7, -12, 2, 7, MU.skinLight, s);
+
+    px(ctx, 4, -4, 9, 4, MU.outline, s);
+    px(ctx, 5, -3, 7, 2, MU.skinBase, s);
+    px(ctx, 10, -3, 2, 2, MU.skinLight, s);
   } else {
     const strideTable = [-3.5, -2.0, 0.5, 3.5, 2.0, -0.5];
     const fX = action === 'walk' ? strideTable[walkStep] : 2.5;
@@ -168,13 +187,18 @@ export function drawManUtdAvatar(
     px(ctx, fX - 2, -1, 7, 1, MU.skinShade, s);
   }
 
-  // === BACK ARM (swinging during walk / reading / celebrating) ===
+  // === BACK ARM (swinging during walk / typing at desk / celebrating) ===
   const armSwing = action === 'walk' ? (walkStep < 3 ? -2.5 : 2.5) : 0;
+  const typeBob = action === 'sit_study' && Math.sin(tick * 0.45) > 0 ? -1 : 0;
   if (action === 'celebrate') {
     // Raised left fist high!
     px(ctx, -12, -46, 5, 14, MU.outline, s);
     px(ctx, -11, -45, 3, 10, MU.skinShade, s);
     px(ctx, -11, -35, 4, 5, MU.kitRedDark, s);
+  } else if (action === 'sit_study') {
+    // Back arm reaching forward toward the keyboard
+    px(ctx, 8, -33, 6, 4, MU.kitRedDark, s);
+    px(ctx, 11, -30 - typeBob, 5, 3, MU.skinShade, s);
   } else {
     px(ctx, -9 - armSwing * 0.6, -34, 4, 6, MU.kitRedDark, s);
     px(ctx, -9 - armSwing * 0.8, -28, 4, 9, MU.skinShade, s);
@@ -242,12 +266,11 @@ export function drawManUtdAvatar(
     px(ctx, 7, -36, 5, 5, MU.kitRed, s);
     px(ctx, 7, -36, 5, 1, MU.shortsDark, s); // cuff
   } else if (action === 'sit_study') {
-    // Typing hands reaching forward to keyboard
-    const typeBob = Math.sin(tick * 0.45) > 0 ? -1 : 0;
+    // Front typing hand reaching cleanly toward keyboard
     px(ctx, 5, -34, 6, 5, MU.kitRed, s);
     px(ctx, 5, -30, 6, 1, MU.kitCollar, s);
-    px(ctx, 7, -29 + typeBob, 6, 4, MU.skinBase, s);
-    px(ctx, 12, -28 + typeBob, 3, 3, MU.skinLight, s);
+    px(ctx, 7, -29 + typeBob, 7, 4, MU.skinBase, s);
+    px(ctx, 13, -28 + typeBob, 3, 3, MU.skinLight, s);
   } else if (action === 'read_book') {
     // Holding open hardcover textbook while standing at tall bookshelf
     px(ctx, 4, -34, 6, 5, MU.kitRed, s);

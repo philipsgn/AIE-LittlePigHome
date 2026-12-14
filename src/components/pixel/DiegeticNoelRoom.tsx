@@ -27,7 +27,7 @@ const HOTSPOTS: HotspotDef[] = [
     subtitle: 'Nghỉ uống cacao ấm',
     box: [0.735, 0.550, 0.774, 0.618],
     dot: [0.752, 0.578],
-    walkTo: [0.680, 0.842],
+    walkTo: [0.715, 0.854],
     arriveAction: 'drink_cocoa',
     faceDir: 1,
   },
@@ -37,7 +37,7 @@ const HOTSPOTS: HotspotDef[] = [
     subtitle: 'Bật / Tắt Pomodoro 25:00',
     box: [0.738, 0.432, 0.812, 0.592],
     dot: [0.768, 0.468],
-    walkTo: [0.695, 0.842],
+    walkTo: [0.730, 0.856],
     arriveAction: 'sit_study',
     faceDir: 1,
   },
@@ -47,7 +47,7 @@ const HOTSPOTS: HotspotDef[] = [
     subtitle: 'Mở Lí thuyết (82 Bài Coursera)',
     box: [0.700, 0.430, 0.896, 0.880],
     dot: [0.842, 0.525],
-    walkTo: [0.712, 0.848],
+    walkTo: [0.735, 0.858],
     arriveAction: 'sit_study',
     faceDir: 1,
   },
@@ -282,8 +282,8 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
     dir: 1 | -1;
     tick: number;
   }>({
-    x: 0.712,
-    y: 0.848,
+    x: 0.735,
+    y: 0.858,
     queue: [],
     arriveAction: 'sit_study',
     arriveDir: 1,
@@ -685,23 +685,24 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
         outCtx.globalAlpha = 1;
       }
 
-      // Drifting High Storm Clouds + Lightning Illumination & Fork Bolt OVER Distant Horizon
+      // Soft feathered lightning bloom + forked bolt over authentic background storm sky
       if (flashAlphaRef.current > 0.02) {
-        outCtx.fillStyle = `rgba(191, 219, 254, ${flashAlphaRef.current * 0.28})`;
+        const boltOriginX = mapX(boltRef.current[0]?.x1 ?? 0.48);
+        const boltOriginY = mapY(0.24);
+        const bloomR = 0.28 * dispW;
+        const flashBloom = outCtx.createRadialGradient(
+          boltOriginX,
+          boltOriginY,
+          bloomR * 0.05,
+          boltOriginX,
+          boltOriginY,
+          bloomR
+        );
+        flashBloom.addColorStop(0, `rgba(191, 219, 254, ${flashAlphaRef.current * 0.36})`);
+        flashBloom.addColorStop(0.55, `rgba(147, 197, 253, ${flashAlphaRef.current * 0.14})`);
+        flashBloom.addColorStop(1, 'rgba(147, 197, 253, 0)');
+        outCtx.fillStyle = flashBloom;
         outCtx.fillRect(wx0, wy0, wSpan, hSpan);
-      }
-
-      const cloudDrift = (a.tick * 0.00025) % 0.5;
-      for (let i = -1; i < 6; i++) {
-        const cx = 0.25 + ((i * 0.11 + cloudDrift) % 0.58);
-        const cy = 0.215 + (i % 3) * 0.024;
-        outCtx.fillStyle =
-          flashAlphaRef.current > 0.15
-            ? 'rgba(147, 197, 253, 0.30)'
-            : darkMode
-            ? 'rgba(10, 14, 28, 0.42)'
-            : 'rgba(30, 41, 59, 0.30)';
-        outCtx.fillRect(mapX(cx), mapY(cy), 0.11 * dispW, 0.034 * dispH);
       }
 
       if (flashAlphaRef.current > 0.12 && boltRef.current.length > 0) {

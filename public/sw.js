@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pig-pixel-ai-v7';
+const CACHE_NAME = 'pig-pixel-ai-v8';
 const APP_SHELL = [
   './',
   './index.html',
