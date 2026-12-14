@@ -1,9 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { PomodoroPhase } from '../../utils/pomodoro';
 import { AvatarAction, drawManUtdAvatar, drawMiniPlushPiggy } from './UserAvatarSprite';
+import { clampToWalkable, findRoomPath, ROOM_ANCHORS, Vec2 } from './RoomNavMesh';
 
 export type RoomObjectId = 'desk' | 'bookshelf' | 'tree' | 'bed' | 'lamp' | 'bedlamp' | 'cocoa' | 'window';
 export type OutdoorView = 'city' | 'saigon' | 'mountain';
+type PostureState = 'floor' | 'seated_chair' | 'on_bed';
+
+interface AvatarStep {
+  target: Vec2;
+  speed: number;
+  action: AvatarAction;
+  faceDir?: 1 | -1;
+  pauseTicks?: number;
+  postureAfter?: PostureState;
+}
 
 interface HotspotDef {
   id: RoomObjectId;
@@ -27,7 +38,7 @@ const HOTSPOTS: HotspotDef[] = [
     subtitle: 'Nghỉ uống cacao ấm',
     box: [0.735, 0.550, 0.774, 0.618],
     dot: [0.752, 0.578],
-    walkTo: [0.715, 0.854],
+    walkTo: ROOM_ANCHORS.cocoaStand,
     arriveAction: 'drink_cocoa',
     faceDir: 1,
   },
@@ -37,7 +48,7 @@ const HOTSPOTS: HotspotDef[] = [
     subtitle: 'Bật / Tắt Pomodoro 25:00',
     box: [0.738, 0.432, 0.812, 0.592],
     dot: [0.768, 0.468],
-    walkTo: [0.730, 0.856],
+    walkTo: ROOM_ANCHORS.chairSeat,
     arriveAction: 'sit_study',
     faceDir: 1,
   },
@@ -47,7 +58,7 @@ const HOTSPOTS: HotspotDef[] = [
     subtitle: 'Mở Lí thuyết (82 Bài Coursera)',
     box: [0.700, 0.430, 0.896, 0.880],
     dot: [0.842, 0.525],
-    walkTo: [0.735, 0.858],
+    walkTo: ROOM_ANCHORS.chairSeat,
     arriveAction: 'sit_study',
     faceDir: 1,
   },
@@ -57,7 +68,7 @@ const HOTSPOTS: HotspotDef[] = [
     subtitle: 'Mở Thực hành (938 Q&A & Drills)',
     box: [0.897, 0.160, 1.000, 0.920],
     dot: [0.945, 0.420],
-    walkTo: [0.850, 0.852],
+    walkTo: ROOM_ANCHORS.bookshelfStand,
     arriveAction: 'read_book',
     faceDir: 1,
   },
@@ -67,7 +78,7 @@ const HOTSPOTS: HotspotDef[] = [
     subtitle: 'Mở Project Sprint 18 Ngày',
     box: [0.565, 0.270, 0.720, 0.755],
     dot: [0.648, 0.440],
-    walkTo: [0.598, 0.805],
+    walkTo: ROOM_ANCHORS.treeStand,
     arriveAction: 'celebrate',
     faceDir: 1,
   },
@@ -77,7 +88,7 @@ const HOTSPOTS: HotspotDef[] = [
     subtitle: 'Ngắm phố đêm · Bật/Tắt tiếng mưa',
     box: [0.280, 0.220, 0.605, 0.585],
     dot: [0.445, 0.395],
-    walkTo: [0.495, 0.770],
+    walkTo: ROOM_ANCHORS.windowStand,
     arriveAction: 'gaze_rain',
     faceDir: -1,
   },
@@ -87,7 +98,7 @@ const HOTSPOTS: HotspotDef[] = [
     subtitle: 'Tắt / Bật đèn phòng (Đèn bàn vẫn sáng)',
     box: [0.000, 0.530, 0.095, 0.780],
     dot: [0.038, 0.615],
-    walkTo: [0.165, 0.815],
+    walkTo: ROOM_ANCHORS.bedlampStand,
     arriveAction: 'idle',
     faceDir: -1,
   },
@@ -97,7 +108,7 @@ const HOTSPOTS: HotspotDef[] = [
     subtitle: 'Nằm nghỉ 5:00 cùng Heo Bông',
     box: [0.055, 0.510, 0.445, 0.850],
     dot: [0.265, 0.675],
-    walkTo: [0.275, 0.700],
+    walkTo: ROOM_ANCHORS.bedSleep,
     arriveAction: 'sleep',
     faceDir: 1,
   },
@@ -145,7 +156,6 @@ const LIGHT_POINTS: { x: number; y: number; color: string; phase: number }[] = [
 
 const STEAM_POINT = { x: 0.752, y: 0.558 };
 const PLUSH_PIGGY_POINT = { x: 0.212, y: 0.618 };
-const HUB_POINT: [number, number] = [0.515, 0.855];
 
 interface OutdoorDrop {
   x: number;
@@ -234,6 +244,7 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
   const imgRef = useRef<HTMLImageElement | null>(null);
   const fgCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const vistaImgRef = useRef<HTMLImageElement | null>(null);
+  const deskMaskImgRef = useRef<HTMLImageElement | null>(null);
   const roomLightsOnRef = useRef<boolean>(roomLightsOn);
 
   useEffect(() => {
@@ -245,6 +256,11 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
     vista.src = './assets/outdoor-metropolis-night.png';
     vista.onload = () => {
       vistaImgRef.current = vista;
+    };
+    const mask = new Image();
+    mask.src = './assets/desk-edge-mask.png';
+    mask.onload = () => {
+      deskMaskImgRef.current = mask;
     };
   }, []);
 
@@ -274,7 +290,9 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
   const avatarRef = useRef<{
     x: number;
     y: number;
-    queue: [number, number][];
+    steps: AvatarStep[];
+    pauseRemaining: number;
+    posture: PostureState;
     arriveAction: AvatarAction;
     arriveDir: 1 | -1;
     pendingObj: RoomObjectId | null;
@@ -282,9 +300,11 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
     dir: 1 | -1;
     tick: number;
   }>({
-    x: 0.735,
-    y: 0.858,
-    queue: [],
+    x: ROOM_ANCHORS.chairSeat[0],
+    y: ROOM_ANCHORS.chairSeat[1],
+    steps: [],
+    pauseRemaining: 0,
+    posture: 'seated_chair',
     arriveAction: 'sit_study',
     arriveDir: 1,
     pendingObj: null,
@@ -293,24 +313,122 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
     tick: 0,
   });
 
-  const walkToSpot = (
-    dest: [number, number],
+  const navigateToTarget = (
+    destType: RoomObjectId | 'floor',
+    floorPoint: Vec2,
     arriveAction: AvatarAction,
     faceDir: 1 | -1,
     pendingObj: RoomObjectId | null
   ) => {
     const a = avatarRef.current;
-    const distFromHub = Math.hypot(a.x - HUB_POINT[0], a.y - HUB_POINT[1]);
-    const needsHub =
-      pendingObj !== null &&
-      distFromHub > 0.06 &&
-      Math.hypot(a.x - dest[0], a.y - dest[1]) > 0.16;
 
-    a.queue = needsHub ? [HUB_POINT, dest] : [dest];
+    // If already sitting comfortably at study chair and interacting with desk or lamp, stay seated cleanly
+    if (
+      a.posture === 'seated_chair' &&
+      (destType === 'desk' || destType === 'lamp')
+    ) {
+      a.steps = [];
+      a.pauseRemaining = 0;
+      a.arriveAction = arriveAction;
+      a.arriveDir = faceDir;
+      a.action = arriveAction;
+      a.dir = faceDir;
+      if (pendingObj) onActivateRef.current(pendingObj);
+      return;
+    }
+
+    // If already resting on bed and clicking bed again, stay on pillow cleanly
+    if (a.posture === 'on_bed' && destType === 'bed') {
+      a.steps = [];
+      a.pauseRemaining = 0;
+      if (pendingObj) onActivateRef.current(pendingObj);
+      return;
+    }
+
+    const nextSteps: AvatarStep[] = [];
+    let startFloor: Vec2 = [a.x, a.y];
+
+    // Step A: Smooth physical exit sequence from chair or mattress
+    if (a.posture === 'seated_chair') {
+      nextSteps.push({
+        target: ROOM_ANCHORS.chairEntry,
+        speed: 0.0046,
+        action: 'walk',
+        faceDir: -1,
+        postureAfter: 'floor',
+      });
+      startFloor = ROOM_ANCHORS.chairEntry;
+    } else if (a.posture === 'on_bed') {
+      nextSteps.push({
+        target: ROOM_ANCHORS.bedEdgeSit,
+        speed: 0.0038,
+        action: 'sit_bed_edge',
+        faceDir: 1,
+        pauseTicks: 14,
+      });
+      nextSteps.push({
+        target: ROOM_ANCHORS.bedEntry,
+        speed: 0.0046,
+        action: 'walk',
+        faceDir: 1,
+        postureAfter: 'floor',
+      });
+      startFloor = ROOM_ANCHORS.bedEntry;
+    } else {
+      startFloor = clampToWalkable(a.x, a.y);
+    }
+
+    // Step B: Determine walkable floor entry anchor for A* pathfinding
+    let floorGoal: Vec2;
+    if (destType === 'desk' || destType === 'lamp') {
+      floorGoal = ROOM_ANCHORS.chairEntry;
+    } else if (destType === 'bed') {
+      floorGoal = ROOM_ANCHORS.bedEntry;
+    } else {
+      floorGoal = clampToWalkable(floorPoint[0], floorPoint[1]);
+    }
+
+    const path = findRoomPath(startFloor, floorGoal);
+    for (const wp of path) {
+      nextSteps.push({
+        target: wp,
+        speed: 0.0068,
+        action: 'walk',
+        postureAfter: 'floor',
+      });
+    }
+
+    // Step C: Physical entry transition into chair or onto mattress edge -> pillow
+    if (destType === 'desk' || destType === 'lamp') {
+      nextSteps.push({
+        target: ROOM_ANCHORS.chairSeat,
+        speed: 0.0045,
+        action: 'walk',
+        faceDir: 1,
+        postureAfter: 'seated_chair',
+      });
+    } else if (destType === 'bed') {
+      nextSteps.push({
+        target: ROOM_ANCHORS.bedEdgeSit,
+        speed: 0.0044,
+        action: 'sit_bed_edge',
+        faceDir: 1,
+        pauseTicks: 18,
+      });
+      nextSteps.push({
+        target: ROOM_ANCHORS.bedSleep,
+        speed: 0.0038,
+        action: 'sleep',
+        faceDir: 1,
+        postureAfter: 'on_bed',
+      });
+    }
+
+    a.steps = nextSteps;
+    a.pauseRemaining = 0;
     a.arriveAction = arriveAction;
     a.arriveDir = faceDir;
     a.pendingObj = pendingObj;
-    a.action = 'walk';
     autoFollowRef.current = true;
   };
 
@@ -318,10 +436,10 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
   useEffect(() => {
     if (pomodoroPhase === 'studying' && pomodoroRunning) {
       const desk = HOTSPOTS.find((h) => h.id === 'desk')!;
-      walkToSpot(desk.walkTo, 'sit_study', desk.faceDir, null);
+      navigateToTarget('desk', desk.walkTo, 'sit_study', desk.faceDir, null);
     } else if (pomodoroPhase === 'break' && pomodoroRunning) {
       const bed = HOTSPOTS.find((h) => h.id === 'bed')!;
-      walkToSpot(bed.walkTo, 'sleep', bed.faceDir, null);
+      navigateToTarget('bed', bed.walkTo, 'sleep', bed.faceDir, null);
     }
   }, [pomodoroPhase, pomodoroRunning]);
 
@@ -330,7 +448,7 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
     if (!commandTarget) return;
     const spot = HOTSPOTS.find((h) => h.id === commandTarget.obj);
     if (!spot) return;
-    walkToSpot(spot.walkTo, spot.arriveAction, spot.faceDir, spot.id);
+    navigateToTarget(spot.id, spot.walkTo, spot.arriveAction, spot.faceDir, spot.id);
   }, [commandTarget]);
 
   // Lightning flash synchronization
@@ -353,7 +471,7 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
     for (let i = 0; i < 38; i++) {
       particlesRef.current.push({
         x: a.x,
-        y: a.y - 0.14,
+        y: a.y - 0.24,
         vx: (Math.random() - 0.5) * 0.006,
         vy: -Math.random() * 0.0065 - 0.002,
         life: 0,
@@ -364,7 +482,7 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
       });
     }
     const timer = window.setTimeout(() => {
-      if (avatarRef.current.action === 'celebrate' && avatarRef.current.queue.length === 0) {
+      if (avatarRef.current.action === 'celebrate' && avatarRef.current.steps.length === 0) {
         avatarRef.current.action = prev === 'celebrate' ? 'idle' : prev;
       }
     }, 3000);
@@ -903,19 +1021,35 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
       const plushScale = Math.max(1.1, coverScale * 1.45);
       drawMiniPlushPiggy(fgCtx, mapX(PLUSH_PIGGY_POINT.x), mapY(PLUSH_PIGGY_POINT.y), plushScale, a.tick);
 
-      // 7. Avatar Brisk RPG Walk & Arrival Trigger
-      if (a.queue.length > 0) {
-        const wp = a.queue[0];
-        const dx = wp[0] - a.x;
-        const dy = wp[1] - a.y;
+      // 7. Articulated Step Sequence + Multi-Stage Chair/Bed Transitions
+      if (a.pauseRemaining > 0) {
+        a.pauseRemaining -= 1;
+        if (a.pauseRemaining === 0 && a.steps.length === 0) {
+          a.dir = a.arriveDir;
+          a.action = a.arriveAction;
+          if (a.pendingObj) {
+            const targetId = a.pendingObj;
+            a.pendingObj = null;
+            onActivateRef.current(targetId);
+          }
+        }
+      } else if (a.steps.length > 0) {
+        const cur = a.steps[0];
+        const dx = cur.target[0] - a.x;
+        const dy = cur.target[1] - a.y;
         const dist = Math.hypot(dx, dy);
-        const walkSpeed = 0.0068;
 
-        if (dist <= walkSpeed) {
-          a.x = wp[0];
-          a.y = wp[1];
-          a.queue.shift();
-          if (a.queue.length === 0) {
+        if (dist <= cur.speed) {
+          a.x = cur.target[0];
+          a.y = cur.target[1];
+          if (cur.postureAfter) a.posture = cur.postureAfter;
+          if (cur.faceDir) a.dir = cur.faceDir;
+          a.action = cur.action;
+          a.steps.shift();
+
+          if (cur.pauseTicks && cur.pauseTicks > 0) {
+            a.pauseRemaining = cur.pauseTicks;
+          } else if (a.steps.length === 0) {
             a.dir = a.arriveDir;
             a.action = a.arriveAction;
             if (a.pendingObj) {
@@ -925,16 +1059,20 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
             }
           }
         } else {
-          a.dir = dx >= 0 ? 1 : -1;
-          a.x += (dx / dist) * walkSpeed;
-          a.y += (dy / dist) * walkSpeed;
-          a.action = 'walk';
+          a.x += (dx / dist) * cur.speed;
+          a.y += (dy / dist) * cur.speed;
+          if (cur.faceDir && (cur.action === 'sleep' || cur.action === 'sit_bed_edge')) {
+            a.dir = cur.faceDir;
+          } else if (Math.abs(dx) > 0.0008) {
+            a.dir = dx >= 0 ? 1 : -1;
+          }
+          a.action = cur.action === 'sleep' ? 'sleep' : 'walk';
         }
       } else {
         if (a.action === 'sleep' && a.tick % 32 === 0) {
           particlesRef.current.push({
-            x: a.x + 0.025,
-            y: a.y - 0.055,
+            x: a.x - 0.068,
+            y: a.y - 0.095,
             vx: 0.0003,
             vy: -0.0008,
             life: 0,
@@ -946,7 +1084,7 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
         } else if (a.action === 'drink_cocoa' && a.tick % 30 === 0) {
           particlesRef.current.push({
             x: a.x + 0.015,
-            y: a.y - 0.19,
+            y: a.y - 0.27,
             vx: 0.0001,
             vy: -0.0008,
             life: 0,
@@ -958,10 +1096,36 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
         }
       }
 
-      // 8. Draw Depth-Scaled Barefoot Man Utd Avatar (~1.85x proportional scale to chair & desk)
-      const depthFactor = 0.86 + (a.y - 0.68) * 0.95;
-      const avatarScale = Math.max(2.1, coverScale * 3.55 * depthFactor);
-      drawManUtdAvatar(fgCtx, mapX(a.x), mapY(a.y), avatarScale, a.action, a.dir, a.tick);
+      // 8. Draw Depth-Scaled High-Res Articulated Man Utd Avatar + Desk-Edge Foreground Occlusion
+      const depthFactor = 0.88 + (a.y - 0.72) * 0.65;
+      const avatarScale = Math.max(1.3, coverScale * 2.05 * depthFactor);
+      const maskImg = deskMaskImgRef.current;
+
+      if (a.action === 'sit_study' && maskImg && maskImg.naturalWidth > 0) {
+        drawManUtdAvatar(
+          fgCtx,
+          mapX(a.x),
+          mapY(a.y),
+          avatarScale,
+          a.action,
+          a.dir,
+          a.tick,
+          'under_desk'
+        );
+        fgCtx.drawImage(maskImg, Math.round(offsetX), Math.round(offsetY), Math.round(dispW), Math.round(dispH));
+        drawManUtdAvatar(
+          fgCtx,
+          mapX(a.x),
+          mapY(a.y),
+          avatarScale,
+          a.action,
+          a.dir,
+          a.tick,
+          'over_desk'
+        );
+      } else {
+        drawManUtdAvatar(fgCtx, mapX(a.x), mapY(a.y), avatarScale, a.action, a.dir, a.tick, 'full');
+      }
 
       // 9. Particles
       particlesRef.current = particlesRef.current.filter((pt) => pt.life < pt.maxLife);
@@ -1065,11 +1229,12 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
 
     if (hit) {
       setDiscovered((prev) => ({ ...prev, [hit.id]: true }));
-      walkToSpot(hit.walkTo, hit.arriveAction, hit.faceDir, hit.id);
-    } else if (nx >= 0.10 && nx <= 0.90 && ny >= 0.72 && ny <= 0.94) {
-      // Free walking on hardwood floor & rug (cancels any pending modal)
-      const face: 1 | -1 = nx >= avatarRef.current.x ? 1 : -1;
-      walkToSpot([nx, ny], 'idle', face, null);
+      navigateToTarget(hit.id, hit.walkTo, hit.arriveAction, hit.faceDir, hit.id);
+    } else if (nx >= 0.03 && nx <= 0.97 && ny >= 0.68 && ny <= 0.96) {
+      // A* Collision-safe floor navigation (clamps around furniture automatically)
+      const snapped = clampToWalkable(nx, ny);
+      const face: 1 | -1 = snapped[0] >= avatarRef.current.x ? 1 : -1;
+      navigateToTarget('floor', snapped, 'idle', face, null);
     }
   };
 
