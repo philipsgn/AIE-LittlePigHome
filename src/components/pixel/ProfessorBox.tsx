@@ -62,13 +62,13 @@ export const ProfessorBox: React.FC<ProfessorBoxProps> = ({
         </span>
       </div>
       <div className="flex-1 min-w-0">
-        <div className="font-pixel text-[10px] text-[var(--pig-pink-dark)] mb-2 flex items-center gap-2 tracking-wide">
+        <div className="font-sans font-semibold text-xs text-[var(--pig-pink-dark)] mb-2 flex items-center gap-2 tracking-wide">
           <span>{title}</span>
         </div>
         <ul className="space-y-1.5 text-xs sm:text-[13px] leading-relaxed text-[var(--ink)]">
           {items.map((item, idx) => (
             <li key={idx} className="flex items-start gap-2">
-              <span className="font-pixel text-[var(--pig-pink-dark)] shrink-0 mt-0.5">&gt;</span>
+              <span className="font-mono text-[var(--pig-pink-dark)] shrink-0 mt-0.5">&gt;</span>
               <span className="min-w-0">
                 <MathText html={item} />
               </span>

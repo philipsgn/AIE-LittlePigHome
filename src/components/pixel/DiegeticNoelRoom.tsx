@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { PomodoroPhase } from '../../utils/pomodoro';
 import { AvatarAction, drawManUtdAvatar, drawMiniPlushPiggy } from './UserAvatarSprite';
 
-export type RoomObjectId = 'desk' | 'bookshelf' | 'tree' | 'bed' | 'lamp' | 'cocoa' | 'window';
+export type RoomObjectId = 'desk' | 'bookshelf' | 'tree' | 'bed' | 'lamp' | 'bedlamp' | 'cocoa' | 'window';
 export type OutdoorView = 'city' | 'saigon' | 'mountain';
 
 interface HotspotDef {
@@ -19,75 +19,85 @@ interface HotspotDef {
 const IMG_W = 1344;
 const IMG_H = 756;
 
-// Priority-ordered hitboxes (smaller nested desk items tested before desk)
+// Priority-ordered hitboxes (smaller nested items tested before larger furniture)
 const HOTSPOTS: HotspotDef[] = [
   {
     id: 'cocoa',
-    title: '☕ CỐC CACAO NÓNG',
+    title: '☕ Cốc cacao nóng',
     subtitle: 'Nghỉ uống cacao ấm',
     box: [0.735, 0.550, 0.774, 0.618],
     dot: [0.752, 0.578],
-    walkTo: [0.680, 0.818],
+    walkTo: [0.680, 0.842],
     arriveAction: 'drink_cocoa',
     faceDir: 1,
   },
   {
     id: 'lamp',
-    title: '💡 ĐÈN BÀN HỌC',
+    title: '💡 Đèn bàn học (Luôn sáng)',
     subtitle: 'Bật / Tắt Pomodoro 25:00',
     box: [0.738, 0.432, 0.812, 0.592],
     dot: [0.768, 0.468],
-    walkTo: [0.695, 0.818],
+    walkTo: [0.695, 0.842],
     arriveAction: 'sit_study',
     faceDir: 1,
   },
   {
     id: 'desk',
-    title: '🖥️ MÁY TÍNH & BÀN HỌC',
-    subtitle: 'Mở Lí Thuyết (82 Bài Coursera)',
+    title: '🖥️ Máy tính & Bàn học',
+    subtitle: 'Mở Lí thuyết (82 Bài Coursera)',
     box: [0.700, 0.430, 0.896, 0.880],
     dot: [0.842, 0.525],
-    walkTo: [0.715, 0.822],
+    walkTo: [0.712, 0.848],
     arriveAction: 'sit_study',
     faceDir: 1,
   },
   {
     id: 'bookshelf',
-    title: '📚 KỆ SÁCH CAO',
-    subtitle: 'Mở Thực Hành (938 Q&A & Drills)',
+    title: '📚 Kệ sách cao',
+    subtitle: 'Mở Thực hành (938 Q&A & Drills)',
     box: [0.897, 0.160, 1.000, 0.920],
     dot: [0.945, 0.420],
-    walkTo: [0.855, 0.835],
+    walkTo: [0.850, 0.852],
     arriveAction: 'read_book',
     faceDir: 1,
   },
   {
     id: 'tree',
-    title: '🎄 CÂY THÔNG & HỘP QUÀ',
+    title: '🎄 Cây thông & Hộp quà',
     subtitle: 'Mở Project Sprint 18 Ngày',
     box: [0.565, 0.270, 0.720, 0.755],
     dot: [0.648, 0.440],
-    walkTo: [0.598, 0.785],
+    walkTo: [0.598, 0.805],
     arriveAction: 'celebrate',
     faceDir: 1,
   },
   {
     id: 'window',
-    title: '🌧️ CỬA SỔ MƯA BÃO',
-    subtitle: 'Ngắm mưa · Bật/Tắt tiếng mưa',
+    title: '🌧️ Cửa sổ mưa bão',
+    subtitle: 'Ngắm phố đêm · Bật/Tắt tiếng mưa',
     box: [0.280, 0.220, 0.605, 0.585],
     dot: [0.445, 0.395],
-    walkTo: [0.495, 0.752],
+    walkTo: [0.495, 0.770],
     arriveAction: 'gaze_rain',
     faceDir: -1,
   },
   {
+    id: 'bedlamp',
+    title: '💡 Đèn đầu giường',
+    subtitle: 'Tắt / Bật đèn phòng (Đèn bàn vẫn sáng)',
+    box: [0.000, 0.530, 0.095, 0.780],
+    dot: [0.038, 0.615],
+    walkTo: [0.165, 0.815],
+    arriveAction: 'idle',
+    faceDir: -1,
+  },
+  {
     id: 'bed',
-    title: '🛏️ GIƯỜNG HỒNG PASTEL',
+    title: '🛏️ Giường hồng pastel',
     subtitle: 'Nằm nghỉ 5:00 cùng Heo Bông',
     box: [0.055, 0.510, 0.445, 0.850],
     dot: [0.265, 0.675],
-    walkTo: [0.275, 0.695],
+    walkTo: [0.275, 0.700],
     arriveAction: 'sleep',
     faceDir: 1,
   },
@@ -177,11 +187,11 @@ function makeOutdoorBolt(): BoltSeg[] {
   const segs: BoltSeg[] = [];
   let cx = 0.32 + Math.random() * 0.35;
   let cy = 0.21;
-  while (cy < 0.46) {
+  while (cy < 0.39) {
     const nx = cx + (Math.random() - 0.5) * 0.04;
     const ny = cy + 0.025 + Math.random() * 0.03;
     segs.push({ x1: cx, y1: cy, x2: nx, y2: ny });
-    if (Math.random() > 0.5 && cy < 0.40) {
+    if (Math.random() > 0.5 && cy < 0.35) {
       segs.push({
         x1: nx,
         y1: ny,
@@ -198,6 +208,7 @@ function makeOutdoorBolt(): BoltSeg[] {
 interface DiegeticNoelRoomProps {
   outdoorView: OutdoorView;
   darkMode: boolean;
+  roomLightsOn?: boolean;
   pomodoroPhase: PomodoroPhase;
   pomodoroRunning: boolean;
   celebrateSignal: number;
@@ -210,6 +221,7 @@ interface DiegeticNoelRoomProps {
 export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
   outdoorView,
   darkMode,
+  roomLightsOn = true,
   pomodoroPhase,
   pomodoroRunning,
   celebrateSignal,
@@ -221,6 +233,20 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
   const outdoorCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const fgCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const vistaImgRef = useRef<HTMLImageElement | null>(null);
+  const roomLightsOnRef = useRef<boolean>(roomLightsOn);
+
+  useEffect(() => {
+    roomLightsOnRef.current = roomLightsOn;
+  }, [roomLightsOn]);
+
+  useEffect(() => {
+    const vista = new Image();
+    vista.src = './assets/outdoor-metropolis-night.png';
+    vista.onload = () => {
+      vistaImgRef.current = vista;
+    };
+  }, []);
 
   const [hoveredObj, setHoveredObj] = useState<HotspotDef | null>(null);
   const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -256,8 +282,8 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
     dir: 1 | -1;
     tick: number;
   }>({
-    x: 0.715,
-    y: 0.822,
+    x: 0.712,
+    y: 0.848,
     queue: [],
     arriveAction: 'sit_study',
     arriveDir: 1,
@@ -327,7 +353,7 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
     for (let i = 0; i < 38; i++) {
       particlesRef.current.push({
         x: a.x,
-        y: a.y - 0.08,
+        y: a.y - 0.14,
         vx: (Math.random() - 0.5) * 0.006,
         vy: -Math.random() * 0.0065 - 0.002,
         life: 0,
@@ -397,12 +423,76 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
       phase: idx * 0.7,
     }));
 
+    const trafficCars = [
+      ...Array.from({ length: 18 }, (_, i) => {
+        const dir: 1 | -1 = i % 2 === 0 ? 1 : -1;
+        return {
+          road: 'bridge' as const,
+          t: (i / 18 + Math.random() * 0.03) % 1,
+          speed: dir * (0.00038 + Math.random() * 0.00022),
+          dir,
+          laneOffset: dir > 0 ? -0.007 : 0.008,
+          phase: Math.random() * Math.PI * 2,
+          headColor: i % 3 === 0 ? '#FFFFFF' : '#FFF1A8',
+          tailColor: '#FF4769',
+        };
+      }),
+      ...Array.from({ length: 38 }, (_, i) => {
+        const dir: 1 | -1 = i % 2 === 0 ? 1 : -1;
+        const laneChoices = dir > 0 ? [-0.022, -0.006] : [0.009, 0.024];
+        return {
+          road: 'highway' as const,
+          t: (i / 38 + Math.random() * 0.02) % 1,
+          speed: dir * (0.00026 + Math.random() * 0.00018),
+          dir,
+          laneOffset: laneChoices[i % laneChoices.length],
+          phase: Math.random() * Math.PI * 2,
+          headColor: i % 4 === 0 ? '#FFFFFF' : '#FFE89E',
+          tailColor: i % 3 === 0 ? '#FF2E54' : '#FF5C77',
+        };
+      }),
+    ];
+
+    const rooftopLights = [
+      // Terrace A: mid-height building ~0.51..0.59, y~0.43
+      ...Array.from({ length: 8 }, (_, k) => ({
+        x: 0.515 + k * 0.01,
+        y: 0.428 + (k % 2) * 0.006,
+        color: k % 2 === 0 ? '#FFD166' : '#FF8FB3',
+        phase: k * 0.8,
+      })),
+      // Terrace B: tall skybar center-right ~0.65..0.73, y~0.305
+      ...Array.from({ length: 9 }, (_, k) => ({
+        x: 0.654 + k * 0.0095,
+        y: 0.305 + (k % 2) * 0.007,
+        color: k % 3 === 0 ? '#FFF3B0' : k % 3 === 1 ? '#FF8FB3' : '#4CC9F0',
+        phase: k * 0.7 + 1.2,
+      })),
+      // Terrace C: mid-right warm terrace ~0.76..0.83, y~0.425
+      ...Array.from({ length: 7 }, (_, k) => ({
+        x: 0.762 + k * 0.011,
+        y: 0.425 + (k % 2) * 0.006,
+        color: k % 2 === 0 ? '#FFD166' : '#FF8FB3',
+        phase: k * 0.9 + 2.4,
+      })),
+      // Terrace D: right high-rise skybar ~0.84..0.91, y~0.35
+      ...Array.from({ length: 7 }, (_, k) => ({
+        x: 0.845 + k * 0.010,
+        y: 0.352 + (k % 2) * 0.006,
+        color: k % 2 === 0 ? '#FFF3B0' : '#4CC9F0',
+        phase: k * 1.1,
+      })),
+    ];
+
     const dustMotes = Array.from({ length: 18 }, (_, idx) => ({
       x: (idx % 2 === 0 ? 0.03 : 0.72) + Math.random() * 0.14,
       y: (idx % 2 === 0 ? 0.50 : 0.42) + Math.random() * 0.16,
       phase: Math.random() * Math.PI * 2,
       speed: 0.014 + Math.random() * 0.02,
     }));
+
+    const dimCanvas = document.createElement('canvas');
+    const dimCtx = dimCanvas.getContext('2d');
 
     let animId = 0;
 
@@ -460,7 +550,7 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
       outCtx.rect(wx0, wy0, wSpan, hSpan);
       outCtx.clip();
 
-      // Stormy Sky Gradient (Night vs Rainy Afternoon via darkMode)
+      // Stormy Sky Gradient Base (shown when Mountain view or loading)
       const skyGrad = outCtx.createLinearGradient(0, wy0, 0, wy0 + hSpan);
       if (darkMode) {
         skyGrad.addColorStop(0, '#070B18');
@@ -474,39 +564,8 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
       outCtx.fillStyle = skyGrad;
       outCtx.fillRect(wx0, wy0, wSpan, hSpan);
 
-      // Lightning illumination in clouds & sky
-      if (flashAlphaRef.current > 0.02) {
-        outCtx.fillStyle = `rgba(191, 219, 254, ${flashAlphaRef.current * 0.42})`;
-        outCtx.fillRect(wx0, wy0, wSpan, hSpan);
-      }
-
-      // Drifting Storm Clouds
-      const cloudDrift = (a.tick * 0.00025) % 0.5;
-      for (let i = -1; i < 6; i++) {
-        const cx = 0.25 + ((i * 0.11 + cloudDrift) % 0.58);
-        const cy = 0.22 + (i % 3) * 0.032;
-        outCtx.fillStyle =
-          flashAlphaRef.current > 0.15
-            ? 'rgba(147, 197, 253, 0.35)'
-            : darkMode
-            ? 'rgba(10, 14, 28, 0.65)'
-            : 'rgba(30, 41, 59, 0.45)';
-        outCtx.fillRect(mapX(cx), mapY(cy), 0.11 * dispW, 0.045 * dispH);
-      }
-
-      // Branching Fork Lightning BEHIND clouds & trees
-      if (flashAlphaRef.current > 0.12 && boltRef.current.length > 0) {
-        outCtx.strokeStyle = `rgba(224, 242, 254, ${Math.min(1, flashAlphaRef.current * 1.25)})`;
-        outCtx.lineWidth = Math.max(1.5, coverScale * 2);
-        outCtx.beginPath();
-        for (const s of boltRef.current) {
-          outCtx.moveTo(mapX(s.x1), mapY(s.y1));
-          outCtx.lineTo(mapX(s.x2), mapY(s.y2));
-        }
-        outCtx.stroke();
-      }
-
       // Distant Scenery inside the Window according to outdoorView
+      const vista = vistaImgRef.current;
       if (outdoorView === 'mountain') {
         const ridges = [
           { baseY: 0.44, amp: 0.045, freq: 18, col: '#132630' },
@@ -520,11 +579,93 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
             outCtx.fillRect(mapX(sx), mapY(r.baseY - mh), 0.005 * dispW, 0.2 * dispH);
           }
         }
-        // Warm distant mountain cabin dot
+        // Distant glowing mountain road vehicles + cozy cabin lights
+        for (let k = 0; k < 6; k++) {
+          const mt = (k / 6 + a.tick * 0.00055) % 1;
+          outCtx.fillStyle = k % 2 === 0 ? '#FFE89E' : '#FF4D6D';
+          outCtx.fillRect(mapX(0.29 + mt * 0.41), mapY(0.542), Math.max(2, coverScale * 2.5), Math.max(2, coverScale * 2));
+        }
         outCtx.fillStyle = '#FCE6B4';
         outCtx.fillRect(mapX(0.47), mapY(0.515), Math.max(3, coverScale * 4), Math.max(3, coverScale * 4));
+      } else if (vista && vista.naturalWidth > 0) {
+        const imgRatio = vista.naturalWidth / vista.naturalHeight;
+        const drawW = Math.max(wSpan, hSpan * imgRatio);
+        const drawH = drawW / imgRatio;
+        const drawX = wx0 + (wSpan - drawW) * 0.5;
+        const drawY = wy0 - (drawH - hSpan) * 0.54;
+
+        outCtx.drawImage(vista, drawX, drawY, drawW, drawH);
+
+        if (!darkMode) {
+          outCtx.fillStyle = 'rgba(65, 95, 138, 0.20)';
+          outCtx.fillRect(wx0, wy0, wSpan, hSpan);
+        }
+
+        const vx = (ix: number) => drawX + ix * drawW;
+        const vy = (iy: number) => drawY + iy * drawH;
+
+        // Animated rooftop skybar / restaurant spotlights + party string lights
+        for (const spot of [
+          { bx: 0.69, by: 0.31, angle: -0.35 + Math.sin(a.tick * 0.024) * 0.22 },
+          { bx: 0.88, by: 0.36, angle: -0.25 + Math.cos(a.tick * 0.019) * 0.24 },
+          { bx: 0.55, by: 0.43, angle: 0.22 + Math.sin(a.tick * 0.028 + 1) * 0.18 },
+        ]) {
+          outCtx.save();
+          const sx = vx(spot.bx);
+          const sy = vy(spot.by);
+          const tx = sx + Math.sin(spot.angle) * drawW * 0.18;
+          const ty = sy - drawH * 0.34;
+          const grad = outCtx.createLinearGradient(sx, sy, tx, ty);
+          grad.addColorStop(0, 'rgba(255, 224, 138, 0.22)');
+          grad.addColorStop(1, 'rgba(255, 224, 138, 0)');
+          outCtx.fillStyle = grad;
+          outCtx.beginPath();
+          outCtx.moveTo(sx - 2, sy);
+          outCtx.lineTo(sx + 2, sy);
+          outCtx.lineTo(tx + drawW * 0.045, ty);
+          outCtx.lineTo(tx - drawW * 0.045, ty);
+          outCtx.closePath();
+          outCtx.fill();
+          outCtx.restore();
+        }
+
+        for (const pt of rooftopLights) {
+          const pulse = 0.45 + 0.55 * Math.sin(a.tick * 0.11 + pt.phase);
+          if (pulse > 0.25) {
+            outCtx.fillStyle = pt.color;
+            outCtx.globalAlpha = pulse;
+            const pSz = Math.max(2, Math.round(coverScale * 2));
+            outCtx.fillRect(Math.round(vx(pt.x)), Math.round(vy(pt.y)), pSz, pSz);
+          }
+        }
+        outCtx.globalAlpha = 1;
+
+        // Live 60 FPS Traffic Jam on Bridge + Multi-Lane Expressway
+        const carSz = Math.max(2, Math.round(coverScale * 2.2));
+        for (const car of trafficCars) {
+          car.t = (car.t + car.speed + 1) % 1;
+          let cx = 0;
+          let cy = 0;
+          if (car.road === 'bridge') {
+            cx = car.t * 0.63;
+            cy = 0.725 + (0.575 - 0.725) * car.t + car.laneOffset;
+          } else {
+            cx = 0.14 + car.t * 0.86;
+            cy = 0.985 + (0.695 - 0.985) * car.t + car.laneOffset;
+          }
+          const brakePulse =
+            car.dir < 0 ? 0.55 + 0.45 * Math.sin(a.tick * 0.14 + car.phase) : 0.92;
+          outCtx.fillStyle = car.dir > 0 ? car.headColor : car.tailColor;
+          outCtx.globalAlpha = brakePulse;
+          const pxX = Math.round(vx(cx));
+          const pxY = Math.round(vy(cy));
+          outCtx.fillRect(pxX, pxY, Math.max(3, Math.round(carSz * 1.4)), carSz);
+          outCtx.globalAlpha = brakePulse * 0.28;
+          outCtx.fillRect(pxX - carSz, pxY - 1, Math.round(carSz * 3.4), carSz + 2);
+        }
+        outCtx.globalAlpha = 1;
       } else {
-        // City / Saigon distant skyline silhouettes + warm bokeh windows
+        // Fallback skyline silhouettes while metropolis asset finishes loading
         const towers = [
           [0.285, 0.14, 0.035], [0.325, 0.18, 0.04], [0.37, 0.12, 0.03],
           [0.405, 0.21, 0.042], [0.452, 0.15, 0.036], [0.495, 0.23, 0.045],
@@ -534,7 +675,6 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
           outCtx.fillStyle = outdoorView === 'saigon' ? '#131629' : '#0E1526';
           outCtx.fillRect(mapX(tx), mapY(0.585 - th), tw * dispW, th * dispH);
         }
-        // Blurry city night bokeh
         for (const bk of bokehDots) {
           const pulse = 0.35 + 0.35 * Math.sin(a.tick * 0.04 + bk.phase);
           outCtx.fillStyle = bk.color;
@@ -543,6 +683,36 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
           outCtx.fillRect(Math.round(mapX(bk.x)), Math.round(mapY(bk.y)), rPx, rPx);
         }
         outCtx.globalAlpha = 1;
+      }
+
+      // Drifting High Storm Clouds + Lightning Illumination & Fork Bolt OVER Distant Horizon
+      if (flashAlphaRef.current > 0.02) {
+        outCtx.fillStyle = `rgba(191, 219, 254, ${flashAlphaRef.current * 0.28})`;
+        outCtx.fillRect(wx0, wy0, wSpan, hSpan);
+      }
+
+      const cloudDrift = (a.tick * 0.00025) % 0.5;
+      for (let i = -1; i < 6; i++) {
+        const cx = 0.25 + ((i * 0.11 + cloudDrift) % 0.58);
+        const cy = 0.215 + (i % 3) * 0.024;
+        outCtx.fillStyle =
+          flashAlphaRef.current > 0.15
+            ? 'rgba(147, 197, 253, 0.30)'
+            : darkMode
+            ? 'rgba(10, 14, 28, 0.42)'
+            : 'rgba(30, 41, 59, 0.30)';
+        outCtx.fillRect(mapX(cx), mapY(cy), 0.11 * dispW, 0.034 * dispH);
+      }
+
+      if (flashAlphaRef.current > 0.12 && boltRef.current.length > 0) {
+        outCtx.strokeStyle = `rgba(224, 242, 254, ${Math.min(1, flashAlphaRef.current * 1.25)})`;
+        outCtx.lineWidth = Math.max(1.5, coverScale * 1.8);
+        outCtx.beginPath();
+        for (const s of boltRef.current) {
+          outCtx.moveTo(mapX(s.x1), mapY(s.y1));
+          outCtx.lineTo(mapX(s.x2), mapY(s.y2));
+        }
+        outCtx.stroke();
       }
 
       // 3 Parallax Depth Layers of Storm Rain with Gusting Wind
@@ -609,6 +779,68 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
         flashAlphaRef.current *= 0.86;
       }
 
+      // 1B. Cozy Room Light Switch Dimmer (Bedroom darkens, Study Desk Lamp & Window stay ALWAYS brightly lit!)
+      if (!roomLightsOnRef.current && dimCtx) {
+        if (dimCanvas.width !== vw || dimCanvas.height !== vh) {
+          dimCanvas.width = vw;
+          dimCanvas.height = vh;
+        }
+        dimCtx.globalCompositeOperation = 'source-over';
+        dimCtx.clearRect(0, 0, vw, vh);
+        dimCtx.fillStyle = 'rgba(5, 4, 14, 0.66)';
+        dimCtx.fillRect(0, 0, vw, vh);
+
+        // Carve bright light pools so outdoor rain/cityscape and desk lamp stay illuminated
+        dimCtx.globalCompositeOperation = 'destination-out';
+        dimCtx.fillStyle = 'rgba(0, 0, 0, 1)';
+        dimCtx.fillRect(mapX(0.285), mapY(0.220), 0.425 * dispW, 0.365 * dispH);
+
+        const deskCx = mapX(0.778);
+        const deskCy = mapY(0.545);
+        const deskR = 0.235 * dispW;
+        const deskCut = dimCtx.createRadialGradient(deskCx, deskCy, deskR * 0.12, deskCx, deskCy, deskR);
+        deskCut.addColorStop(0, 'rgba(0, 0, 0, 1)');
+        deskCut.addColorStop(0.55, 'rgba(0, 0, 0, 0.78)');
+        deskCut.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        dimCtx.fillStyle = deskCut;
+        dimCtx.beginPath();
+        dimCtx.arc(deskCx, deskCy, deskR, 0, Math.PI * 2);
+        dimCtx.fill();
+
+        const treeCx = mapX(0.648);
+        const treeCy = mapY(0.510);
+        const treeR = 0.115 * dispW;
+        const treeCut = dimCtx.createRadialGradient(treeCx, treeCy, treeR * 0.1, treeCx, treeCy, treeR);
+        treeCut.addColorStop(0, 'rgba(0, 0, 0, 0.62)');
+        treeCut.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        dimCtx.fillStyle = treeCut;
+        dimCtx.beginPath();
+        dimCtx.arc(treeCx, treeCy, treeR, 0, Math.PI * 2);
+        dimCtx.fill();
+
+        dimCtx.globalCompositeOperation = 'source-over';
+        fgCtx.drawImage(dimCanvas, 0, 0);
+      }
+
+      // Warm Golden Desk Lamp Beacon Pool (ALWAYS ON even when room ceiling/bedside lights are OFF)
+      const lampCx = mapX(0.768);
+      const lampCy = mapY(0.505);
+      const lampR = (roomLightsOnRef.current ? 0.11 : 0.175) * dispW;
+      const lampPool = fgCtx.createRadialGradient(lampCx, lampCy, 0, lampCx, lampCy, lampR);
+      const lampStrength =
+        !roomLightsOnRef.current
+          ? 0.24
+          : pomodoroPhase === 'studying' && pomodoroRunning
+          ? 0.14
+          : 0.08;
+      lampPool.addColorStop(0, `rgba(255, 214, 112, ${lampStrength})`);
+      lampPool.addColorStop(0.55, `rgba(255, 200, 90, ${lampStrength * 0.42})`);
+      lampPool.addColorStop(1, 'rgba(255, 200, 90, 0)');
+      fgCtx.fillStyle = lampPool;
+      fgCtx.beginPath();
+      fgCtx.arc(lampCx, lampCy, lampR, 0, Math.PI * 2);
+      fgCtx.fill();
+
       // 2. Twinkling Noel Fairy Lights
       const lightCore = Math.max(2, Math.round(coverScale * 3));
       const lightGlow = lightCore * 2 + 2;
@@ -627,13 +859,7 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
         }
       }
 
-      // 3. Warm Lamp Dust Motes + Desk Lamp Focus Glow
-      if (pomodoroPhase === 'studying' && pomodoroRunning) {
-        fgCtx.fillStyle = 'rgba(255, 224, 130, 0.10)';
-        fgCtx.beginPath();
-        fgCtx.arc(mapX(0.768), mapY(0.49), 0.09 * dispW, 0, Math.PI * 2);
-        fgCtx.fill();
-      }
+      // 3. Warm Lamp Dust Motes
       const moteSz = Math.max(2, Math.round(coverScale * 1.8));
       for (const m of dustMotes) {
         const mx = Math.round(mapX(m.x + Math.sin(a.tick * m.speed + m.phase) * 0.008));
@@ -658,29 +884,16 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
         });
       }
 
-      // 5. Subtle Interactive Discovery Dots & Hover Highlight
+      // 5. Subtle Micro Discovery Dots ONLY (Zero wireframe boxes around objects!)
       if (!disabled) {
         for (const h of HOTSPOTS) {
-          const isHovered = hoveredObj?.id === h.id;
-          if (isHovered) {
-            fgCtx.strokeStyle = 'rgba(252, 230, 180, 0.85)';
-            fgCtx.lineWidth = Math.max(1.5, coverScale * 1.8);
-            fgCtx.strokeRect(
-              mapX(h.box[0]),
-              mapY(h.box[1]),
-              (h.box[2] - h.box[0]) * dispW,
-              (h.box[3] - h.box[1]) * dispH
-            );
-          } else if (!discovered[h.id]) {
-            const pulse = 0.4 + 0.4 * Math.sin(a.tick * 0.06);
+          if (!discovered[h.id]) {
+            const pulse = 0.36 + 0.38 * Math.sin(a.tick * 0.06);
             const dx = Math.round(mapX(h.dot[0]));
             const dy = Math.round(mapY(h.dot[1]));
-            const dSz = Math.max(3, Math.round(coverScale * 4));
+            const dSz = Math.max(3, Math.round(coverScale * 3.5));
             fgCtx.fillStyle = `rgba(252, 230, 180, ${pulse})`;
             fgCtx.fillRect(dx - dSz / 2, dy - dSz / 2, dSz, dSz);
-            fgCtx.strokeStyle = `rgba(244, 143, 177, ${pulse})`;
-            fgCtx.lineWidth = 1;
-            fgCtx.strokeRect(dx - dSz, dy - dSz, dSz * 2, dSz * 2);
           }
         }
       }
@@ -719,8 +932,8 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
       } else {
         if (a.action === 'sleep' && a.tick % 32 === 0) {
           particlesRef.current.push({
-            x: a.x + 0.015,
-            y: a.y - 0.035,
+            x: a.x + 0.025,
+            y: a.y - 0.055,
             vx: 0.0003,
             vy: -0.0008,
             life: 0,
@@ -731,8 +944,8 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
           });
         } else if (a.action === 'drink_cocoa' && a.tick % 30 === 0) {
           particlesRef.current.push({
-            x: a.x + 0.01,
-            y: a.y - 0.11,
+            x: a.x + 0.015,
+            y: a.y - 0.19,
             vx: 0.0001,
             vy: -0.0008,
             life: 0,
@@ -744,9 +957,9 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
         }
       }
 
-      // 8. Draw Depth-Scaled Barefoot Man Utd Avatar
+      // 8. Draw Depth-Scaled Barefoot Man Utd Avatar (~1.85x proportional scale to chair & desk)
       const depthFactor = 0.86 + (a.y - 0.68) * 0.95;
-      const avatarScale = Math.max(1.25, coverScale * 1.95 * depthFactor);
+      const avatarScale = Math.max(2.1, coverScale * 3.55 * depthFactor);
       drawManUtdAvatar(fgCtx, mapX(a.x), mapY(a.y), avatarScale, a.action, a.dir, a.tick);
 
       // 9. Particles
@@ -786,7 +999,7 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
 
     animId = window.requestAnimationFrame(render);
     return () => window.cancelAnimationFrame(animId);
-  }, [outdoorView, darkMode, hoveredObj, discovered, disabled, pomodoroPhase, pomodoroRunning]);
+  }, [outdoorView, darkMode, discovered, disabled, pomodoroPhase, pomodoroRunning]);
 
   const toNormalized = (clientX: number, clientY: number): [number, number] | null => {
     const fg = fgCanvasRef.current;
@@ -901,7 +1114,7 @@ export const DiegeticNoelRoom: React.FC<DiegeticNoelRoomProps> = ({
             top: Math.max(12, tooltipPos.y - 46),
           }}
         >
-          <div className="font-pixel text-[9px] text-[var(--pig-pink-dark)]">
+          <div className="font-sans font-semibold text-xs text-[var(--pig-pink-dark)] leading-snug">
             {hoveredObj.title}
           </div>
           <div className="text-[11px] text-[var(--ink)]">{hoveredObj.subtitle}</div>

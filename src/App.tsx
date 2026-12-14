@@ -77,6 +77,7 @@ export function App() {
   });
 
   const [outdoorView, setOutdoorView] = useState<OutdoorView>('city');
+  const [roomLightsOn, setRoomLightsOn] = useState<boolean>(true);
   const [audioOn, setAudioOn] = useState<boolean>(true);
   const [lightningCount, setLightningCount] = useState<number>(0);
   const [celebrateSignal, setCelebrateSignal] = useState<number>(0);
@@ -138,6 +139,18 @@ export function App() {
         engine?.stop();
         showToast('🔇 Đã tắt âm thanh mưa');
       }
+      return next;
+    });
+  }, [showToast]);
+
+  const handleToggleRoomLights = useCallback(() => {
+    setRoomLightsOn((prev) => {
+      const next = !prev;
+      showToast(
+        next
+          ? '💡 Đã bật đèn phòng sáng ấm áp'
+          : '🌙 Đã tắt đèn phòng — Đèn bàn học vẫn luôn sáng'
+      );
       return next;
     });
   }, [showToast]);
@@ -217,6 +230,9 @@ export function App() {
               : '💡 Bật đèn bàn — Bắt đầu phiên tập trung 25:00!'
           );
           break;
+        case 'bedlamp':
+          handleToggleRoomLights();
+          break;
         case 'cocoa':
           showToast('☕ Nhấp một ngụm cacao nóng giữ ấm bụng nào!');
           break;
@@ -225,7 +241,7 @@ export function App() {
           break;
       }
     },
-    [pomodoro, showToast, handleToggleAudio]
+    [pomodoro, showToast, handleToggleAudio, handleToggleRoomLights]
   );
 
   const todayPlan = useMemo(() => {
@@ -235,11 +251,11 @@ export function App() {
 
   const modalTitle =
     activeModal === 'theory'
-      ? '🖥️ MÁY TÍNH • LÍ THUYẾT (82 BÀI COURSERA)'
+      ? '🖥️ Máy tính • Lí thuyết (82 Bài Coursera)'
       : activeModal === 'practice'
-      ? '📚 KỆ SÁCH • THỰC HÀNH (938 CÂU HỎI & 10 DRILLS)'
+      ? '📚 Kệ sách • Thực hành (938 Câu hỏi & 10 Drills)'
       : activeModal === 'projects'
-      ? '🎄 CÂY THÔNG • PROJECT SPRINT 18 NGÀY'
+      ? '🎄 Cây thông • Project Sprint 18 Ngày'
       : '';
 
   return (
@@ -256,6 +272,7 @@ export function App() {
       <DiegeticNoelRoom
         outdoorView={outdoorView}
         darkMode={darkMode}
+        roomLightsOn={roomLightsOn}
         pomodoroPhase={pomodoro.phase}
         pomodoroRunning={pomodoro.isRunning}
         celebrateSignal={celebrateSignal}
@@ -278,10 +295,10 @@ export function App() {
 
         {showTodayHint && activeModal === null && (
           <div className="glass-panel px-3 py-2 max-w-[260px] text-xs space-y-1">
-            <div className="font-pixel text-[9px] text-[var(--pig-pink-dark)]">
-              {todayPlan.label} · MỤC TIÊU HÔM NAY
+            <div className="font-sans font-semibold text-[11px] text-[var(--pig-pink-dark)]">
+              {todayPlan.label} · Mục tiêu hôm nay
             </div>
-            <div className="text-[11px] text-[var(--ink)] leading-snug">{todayPlan.focus}</div>
+            <div className="text-xs text-[var(--ink)] leading-snug">{todayPlan.focus}</div>
           </div>
         )}
       </div>
@@ -304,23 +321,39 @@ export function App() {
           <button
             type="button"
             onClick={handleToggleAudio}
-            className="px-2 py-1 font-pixel text-[10px] text-[var(--ink)] hover:bg-[var(--surface-alt)] cursor-pointer"
+            className="px-2 py-1 text-xs text-[var(--ink)] hover:bg-[var(--surface-alt)] cursor-pointer"
             title="Bật/Tắt tiếng mưa bão"
           >
             {audioOn ? '🔊' : '🔇'}
           </button>
           <button
             type="button"
+            onClick={handleToggleRoomLights}
+            className={`px-2 py-1 text-xs cursor-pointer transition-colors ${
+              roomLightsOn
+                ? 'bg-[var(--butter)] text-[var(--ink)]'
+                : 'text-[var(--ink-muted)] hover:bg-[var(--surface-alt)]'
+            }`}
+            title={
+              roomLightsOn
+                ? 'Tắt đèn phòng (Đèn bàn vẫn luôn sáng)'
+                : 'Bật đèn phòng'
+            }
+          >
+            💡
+          </button>
+          <button
+            type="button"
             onClick={() => setDarkMode((d) => !d)}
-            className="px-2 py-1 font-pixel text-[10px] text-[var(--ink)] hover:bg-[var(--surface-alt)] cursor-pointer"
-            title="Đổi Trời Đêm / Chiều Mưa & Kính"
+            className="px-2 py-1 text-xs text-[var(--ink)] hover:bg-[var(--surface-alt)] cursor-pointer"
+            title="Đổi Trời Đêm / Chiều Mưa"
           >
             {darkMode ? '☀' : '🌙'}
           </button>
           <button
             type="button"
             onClick={() => setMenuOpen((m) => !m)}
-            className={`px-2.5 py-1 font-pixel text-[10px] cursor-pointer transition-colors ${
+            className={`px-2.5 py-1 text-xs font-semibold cursor-pointer transition-colors ${
               menuOpen
                 ? 'bg-[var(--pig-pink)] text-[#33202A]'
                 : 'text-[var(--ink)] hover:bg-[var(--surface-alt)]'
@@ -335,8 +368,8 @@ export function App() {
         {menuOpen && (
           <div className="glass-panel p-3 w-64 space-y-3">
             <div className="space-y-1">
-              <div className="font-pixel text-[9px] text-[var(--pig-pink-dark)] pb-1 border-b border-[var(--glass-border)]">
-                MỞ NHANH TRONG PHÒNG
+              <div className="font-sans font-semibold text-[11px] uppercase tracking-wider text-[var(--pig-pink-dark)] pb-1 border-b border-[var(--glass-border)]">
+                Mở nhanh trong phòng
               </div>
               <button
                 type="button"
@@ -345,7 +378,7 @@ export function App() {
                   setActiveModal('theory');
                   setCommandTarget({ obj: 'desk', nonce: Date.now() });
                 }}
-                className="w-full text-left px-2 py-1.5 text-xs text-[var(--ink)] hover:bg-[var(--surface-alt)] cursor-pointer"
+                className="w-full text-left px-2 py-1.5 text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)] cursor-pointer"
               >
                 🖥️ Lí thuyết (82 Bài Coursera)
               </button>
@@ -356,7 +389,7 @@ export function App() {
                   setActiveModal('practice');
                   setCommandTarget({ obj: 'bookshelf', nonce: Date.now() });
                 }}
-                className="w-full text-left px-2 py-1.5 text-xs text-[var(--ink)] hover:bg-[var(--surface-alt)] cursor-pointer"
+                className="w-full text-left px-2 py-1.5 text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)] cursor-pointer"
               >
                 📚 Thực hành (938 Q&A & Drills)
               </button>
@@ -367,22 +400,22 @@ export function App() {
                   setActiveModal('projects');
                   setCommandTarget({ obj: 'tree', nonce: Date.now() });
                 }}
-                className="w-full text-left px-2 py-1.5 text-xs text-[var(--ink)] hover:bg-[var(--surface-alt)] cursor-pointer"
+                className="w-full text-left px-2 py-1.5 text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)] cursor-pointer"
               >
                 🎄 Project Sprint 18 Ngày
               </button>
             </div>
 
             <div className="space-y-1.5">
-              <div className="font-pixel text-[9px] text-[var(--ink-muted)] pb-1 border-b border-[var(--glass-border)]">
-                KHUNG CẢNH NGOÀI CỬA SỔ
+              <div className="font-sans font-semibold text-[11px] uppercase tracking-wider text-[var(--ink-muted)] pb-1 border-b border-[var(--glass-border)]">
+                Khung cảnh ngoài cửa sổ
               </div>
               <div className="grid grid-cols-3 gap-1">
                 {(
                   [
-                    { id: 'city', label: '🏙️ ĐÊM' },
-                    { id: 'saigon', label: '🌧️ SÀI GÒN' },
-                    { id: 'mountain', label: '⛰️ NÚI' },
+                    { id: 'city', label: '🏙️ Đêm phố' },
+                    { id: 'saigon', label: '🌧️ Mưa lớn' },
+                    { id: 'mountain', label: '⛰️ Núi mù' },
                   ] as { id: OutdoorView; label: string }[]
                 ).map((v) => (
                   <button
@@ -392,7 +425,7 @@ export function App() {
                       setOutdoorView(v.id);
                       showToast(`Đã đổi cảnh ngoài cửa sổ: ${v.label}`);
                     }}
-                    className={`font-pixel text-[8px] py-1.5 border cursor-pointer ${
+                    className={`font-sans font-semibold text-[11px] py-1.5 border cursor-pointer ${
                       outdoorView === v.id
                         ? 'bg-[var(--pig-pink)] text-[#33202A] border-[var(--pig-pink)]'
                         : 'bg-[var(--surface)] text-[var(--ink)] border-[var(--glass-border)]'
@@ -404,8 +437,8 @@ export function App() {
               </div>
             </div>
 
-            <div className="text-[10px] text-[var(--ink-muted)] leading-snug pt-1 border-t border-[var(--glass-border)]">
-              💡 Mẹo: Chạm trực tiếp đồ vật trong phòng hoặc vuốt ngang trên điện thoại để đi lại!
+            <div className="text-[11px] text-[var(--ink-muted)] leading-snug pt-1 border-t border-[var(--glass-border)]">
+              💡 Mẹo: Bấm đèn đầu giường để tắt đèn phòng (đèn bàn vẫn luôn sáng) hoặc chạm đồ vật để đi tới!
             </div>
           </div>
         )}
@@ -418,27 +451,27 @@ export function App() {
         </div>
       )}
 
-      {/* Centered Clean Glass Modal when Interacting with Desk / Bookshelf / Christmas Tree */}
+      {/* Centered Clean Flat Modal when Interacting with Desk / Bookshelf / Christmas Tree */}
       {activeModal !== null && (
         <div
-          className="fixed inset-0 z-40 flex items-center justify-center p-2.5 sm:p-6 bg-[#0B0812]/55 backdrop-blur-[2px]"
+          className="fixed inset-0 z-40 flex items-center justify-center p-2.5 sm:p-6 bg-[#08090F]/65 backdrop-blur-[3px]"
           onClick={() => setActiveModal(null)}
         >
           <div
-            className="w-full max-w-6xl max-h-[90vh] flex flex-col glass-panel border border-[var(--border-strong)] overflow-hidden"
+            className="w-full max-w-6xl max-h-[90vh] flex flex-col modal-surface modal-flat overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Bar */}
-            <div className="glass-header px-4 py-2.5 border-b flex items-center justify-between gap-3 shrink-0">
-              <span className="font-pixel text-[10px] sm:text-xs text-[var(--pig-pink-dark)] truncate">
+            <div className="px-4 sm:px-6 py-3 border-b border-[var(--glass-border)] flex items-center justify-between gap-3 shrink-0">
+              <span className="font-sans font-semibold text-sm sm:text-base text-[var(--pig-pink-dark)] truncate">
                 {modalTitle}
               </span>
               <button
                 type="button"
                 onClick={() => setActiveModal(null)}
-                className="border border-[var(--border-strong)] bg-[var(--surface)] hover:border-[var(--pig-pink)] px-3 py-1 font-pixel text-[9px] text-[var(--ink)] cursor-pointer shrink-0"
+                className="border border-[var(--glass-border)] bg-[var(--surface)] hover:border-[var(--pig-pink)] px-3 py-1 font-sans font-semibold text-xs text-[var(--ink)] cursor-pointer shrink-0 transition-colors"
               >
-                ✕ VỀ PHÒNG
+                ✕ Về phòng
               </button>
             </div>
 

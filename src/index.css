@@ -2,44 +2,46 @@
 @import "katex/dist/katex.min.css";
 
 :root {
-  --bg: rgba(255, 248, 251, 0.86);
-  --surface: rgba(255, 248, 251, 0.84);
-  --surface-alt: rgba(253, 236, 243, 0.78);
-  --glass-bg: rgba(255, 248, 251, 0.86);
-  --glass-bg-strong: rgba(255, 248, 251, 0.94);
-  --glass-border: rgba(223, 176, 196, 0.72);
-  --border: rgba(223, 176, 196, 0.65);
-  --border-strong: rgba(196, 128, 158, 0.85);
-  --ink: #33202A;
-  --ink-muted: #705462;
+  --bg: rgba(252, 250, 252, 0.90);
+  --surface: rgba(252, 250, 252, 0.88);
+  --surface-alt: rgba(247, 236, 242, 0.72);
+  --glass-bg: rgba(252, 250, 252, 0.90);
+  --glass-bg-strong: rgba(252, 250, 252, 0.96);
+  --modal-bg: rgba(252, 250, 252, 0.96);
+  --glass-border: rgba(180, 148, 166, 0.32);
+  --border: rgba(180, 148, 166, 0.30);
+  --border-strong: rgba(180, 128, 152, 0.55);
+  --ink: #1F1924;
+  --ink-muted: #5F5363;
   --pig-pink: #F48FB1;
   --pig-pink-dark: #B84A73;
   --butter: rgba(251, 240, 217, 0.88);
   --mint: rgba(215, 243, 230, 0.88);
   --sky: rgba(220, 239, 249, 0.88);
   --danger: #E5738A;
-  --code-bg: rgba(24, 17, 32, 0.92);
+  --code-bg: rgba(20, 18, 28, 0.94);
   --code-ink: #F8ECF1;
 }
 
 .dark {
-  --bg: rgba(18, 12, 26, 0.72);
-  --surface: rgba(18, 12, 26, 0.74);
-  --surface-alt: rgba(34, 23, 44, 0.72);
-  --glass-bg: rgba(18, 12, 26, 0.74);
-  --glass-bg-strong: rgba(18, 12, 26, 0.86);
-  --glass-border: rgba(244, 143, 177, 0.28);
-  --border: rgba(244, 143, 177, 0.26);
-  --border-strong: rgba(244, 143, 177, 0.48);
-  --ink: #FCEEF3;
-  --ink-muted: #C5AAB8;
+  --bg: rgba(15, 16, 24, 0.80);
+  --surface: rgba(15, 16, 24, 0.84);
+  --surface-alt: rgba(28, 29, 42, 0.72);
+  --glass-bg: rgba(15, 16, 24, 0.80);
+  --glass-bg-strong: rgba(15, 16, 24, 0.92);
+  --modal-bg: rgba(15, 16, 24, 0.92);
+  --glass-border: rgba(255, 255, 255, 0.11);
+  --border: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(244, 143, 177, 0.35);
+  --ink: #F4F4F6;
+  --ink-muted: #A6A8B8;
   --pig-pink: #F48FB1;
   --pig-pink-dark: #F7AFC8;
-  --butter: rgba(66, 52, 32, 0.82);
-  --mint: rgba(26, 62, 52, 0.82);
-  --sky: rgba(28, 52, 72, 0.82);
+  --butter: rgba(58, 46, 30, 0.85);
+  --mint: rgba(24, 58, 48, 0.85);
+  --sky: rgba(26, 48, 68, 0.85);
   --danger: #F07B93;
-  --code-bg: rgba(16, 11, 24, 0.88);
+  --code-bg: rgba(12, 13, 22, 0.94);
   --code-ink: #A7F3D0;
 }
 
@@ -77,6 +79,27 @@ body {
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-color: var(--glass-border);
+  }
+
+  .modal-surface {
+    background-color: var(--modal-bg);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--glass-border);
+    box-shadow: none;
+  }
+
+  .modal-flat .pixel-box,
+  .modal-flat .pixel-box-sm,
+  .modal-flat .glass-panel {
+    background-color: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    border-bottom: 1px solid var(--glass-border);
+    box-shadow: none;
   }
 
   .pixel-box {
@@ -153,7 +176,9 @@ body {
 .pixel-table th {
   background-color: var(--surface-alt);
   color: var(--ink);
-  font-family: 'Silkscreen', monospace;
-  font-size: 11px;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }

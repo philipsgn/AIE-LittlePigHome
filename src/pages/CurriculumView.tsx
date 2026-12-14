@@ -115,8 +115,8 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
 
   const renderCourseModuleTree = (onLessonPicked?: () => void) => (
     <div className="space-y-1.5">
-      <div className="font-pixel text-[10px] text-[var(--ink-muted)] tracking-wider pb-2 border-b border-[var(--border)]">
-        MỤC LỤC KHÓA HỌC
+      <div className="font-sans font-semibold text-[11px] uppercase text-[var(--ink-muted)] tracking-wider pb-2 border-b border-[var(--glass-border)]">
+        Mục lục khóa học
       </div>
       {data.phases.map((phase, idx) => {
         const isPhaseSelected = phase.id === selectedPhaseId;
@@ -188,9 +188,9 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
 
   return (
     <div className="flex items-start gap-6">
-      {/* Collapsible Notion-Style Glass Desktop Sidebar */}
+      {/* Collapsible Notion-Style Sidebar */}
       {sidebarOpen && (
-        <aside className="hidden lg:block w-60 shrink-0 glass-panel p-3.5 sticky top-2 max-h-[74vh] overflow-y-auto no-scrollbar">
+        <aside className="hidden lg:block w-60 shrink-0 pr-4 border-r border-[var(--glass-border)] sticky top-2 max-h-[74vh] overflow-y-auto no-scrollbar">
           {renderCourseModuleTree()}
         </aside>
       )}
@@ -198,11 +198,11 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
       {/* Mobile Slide-Over TOC Drawer */}
       {mobileDrawerOpen && (
         <div
-          className="lg:hidden fixed inset-0 z-50 flex bg-[#110E19]/70 backdrop-blur-[2px]"
+          className="lg:hidden fixed inset-0 z-50 flex bg-[#08090F]/75 backdrop-blur-[2px]"
           onClick={() => setMobileDrawerOpen(false)}
         >
           <div
-            className="w-72 max-w-[85vw] h-full overflow-y-auto glass-panel border-r border-[var(--glass-border)] p-4 space-y-4"
+            className="w-72 max-w-[85vw] h-full overflow-y-auto modal-surface border-r border-[var(--glass-border)] p-4 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -212,9 +212,9 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
               <button
                 type="button"
                 onClick={() => setMobileDrawerOpen(false)}
-                className="border border-[var(--border-strong)] px-2 py-1 font-pixel text-[9px] text-[var(--ink)] cursor-pointer"
+                className="border border-[var(--border-strong)] px-2.5 py-1 font-sans font-semibold text-xs text-[var(--ink)] cursor-pointer"
               >
-                ĐÓNG [X]
+                Đóng ✕
               </button>
             </div>
             {renderCourseModuleTree(() => setMobileDrawerOpen(false))}
@@ -223,7 +223,7 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
       )}
 
       {/* Centered Editorial Glass Reading Column */}
-      <article className="flex-1 min-w-0 max-w-3xl mx-auto glass-panel p-4 sm:p-6 space-y-8">
+      <article className="flex-1 min-w-0 max-w-3xl mx-auto py-1 px-1 sm:px-3 space-y-7">
         {/* Top Breadcrumb & Controls Row */}
         <header className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -231,7 +231,7 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSidebarOpen((s) => !s)}
-                className="hidden lg:inline-flex items-center justify-center border border-[var(--border-strong)] bg-[var(--surface)] hover:border-[var(--pig-pink)] px-2 py-1 font-pixel text-[10px] text-[var(--ink)] cursor-pointer"
+                className="hidden lg:inline-flex items-center justify-center border border-[var(--glass-border)] bg-[var(--surface)] hover:border-[var(--pig-pink)] px-2 py-1 text-xs font-semibold text-[var(--ink)] cursor-pointer"
                 title={sidebarOpen ? 'Thu gọn mục lục' : 'Mở mục lục'}
               >
                 ☰
@@ -239,9 +239,9 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
               <button
                 type="button"
                 onClick={() => setMobileDrawerOpen(true)}
-                className="lg:hidden inline-flex items-center gap-1 border border-[var(--border-strong)] bg-[var(--surface)] px-2 py-1 font-pixel text-[9px] text-[var(--ink)] cursor-pointer"
+                className="lg:hidden inline-flex items-center gap-1 border border-[var(--glass-border)] bg-[var(--surface)] px-2.5 py-1 font-sans font-semibold text-xs text-[var(--ink)] cursor-pointer"
               >
-                ☰ MỤC LỤC
+                ☰ Mục lục
               </button>
               <span className="font-pixel text-[10px]">
                 C{currentPhaseIndex + 1} / {currentLesson.modulesCovered}
@@ -252,13 +252,13 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
               <button
                 type="button"
                 onClick={handleCompleteAndAdvance}
-                className={`border font-pixel text-[9px] sm:text-[10px] px-3 py-1.5 cursor-pointer transition-colors ${
+                className={`border font-sans font-semibold text-xs px-3.5 py-1.5 cursor-pointer transition-colors ${
                   isTabCompleted
                     ? 'border-[var(--border-strong)] bg-[var(--mint)] text-[var(--ink)]'
-                    : 'border-[var(--pig-pink)] bg-[var(--pig-pink)] text-[#33202A]'
+                    : 'border-[var(--pig-pink)] bg-[var(--pig-pink)] text-[#1F1924]'
                 }`}
               >
-                {isTabCompleted ? 'ĐÃ XONG ✓' : 'HOÀN THÀNH (+100 XP)'}
+                {isTabCompleted ? 'Đã xong ✓' : 'Hoàn thành (+100 XP)'}
               </button>
             </div>
           </div>
@@ -301,9 +301,9 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
 
         {/* 0. Purpose (Why This Matters) */}
         {currentTab.purpose && (
-          <section className="border-l-2 border-[var(--pig-pink)] bg-[var(--surface-alt)]/70 pl-4 pr-3 py-3 text-[var(--ink)]">
-            <div className="font-pixel text-[10px] text-[var(--pig-pink-dark)] mb-1.5 tracking-wide">
-              0. MỤC ĐÍCH GIAI ĐOẠN & LÝ THUYẾT (WHY THIS MATTERS)
+          <section className="border-l-2 border-[var(--pig-pink)] bg-[var(--surface-alt)]/60 pl-4 pr-3 py-3 text-[var(--ink)]">
+            <div className="font-sans font-semibold text-xs uppercase text-[var(--pig-pink-dark)] mb-1.5 tracking-wide">
+              0. Mục đích giai đoạn & Lý thuyết (Why This Matters)
             </div>
             <div className="text-sm leading-7">
               <MathText html={currentTab.purpose} />
@@ -313,9 +313,9 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
 
         {/* 1. Deep Theory */}
         {currentTab.theory && (
-          <section className="border-t border-[var(--border)] pt-6 space-y-2.5">
-            <div className="font-pixel text-[10px] text-[var(--pig-pink-dark)] tracking-wide">
-              1. LÝ THUYẾT CỐT LÕI & CƠ CHẾ HOẠT ĐỘNG
+          <section className="border-t border-[var(--glass-border)] pt-6 space-y-2.5">
+            <div className="font-sans font-semibold text-xs uppercase text-[var(--pig-pink-dark)] tracking-wide">
+              1. Lý thuyết cốt lõi & Cơ chế hoạt động
             </div>
             <div className="text-[15px] leading-7 text-[var(--ink)] space-y-2.5">
               <MathText html={currentTab.theory} />
@@ -325,11 +325,11 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
 
         {/* 2. Concrete Example & Evidence */}
         {(currentTab.example || currentTab.evidence) && (
-          <section className="border-t border-[var(--border)] pt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <section className="border-t border-[var(--glass-border)] pt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
             {currentTab.example && (
-              <div className="bg-[var(--surface-alt)]/50 border border-[var(--border)] p-4">
-                <div className="font-pixel text-[10px] text-[var(--pig-pink-dark)] mb-2">
-                  2A. VÍ DỤ MINH HỌA CỤ THỂ
+              <div className="bg-[var(--surface-alt)]/40 border-l-2 border-[var(--pig-pink)] pl-4 pr-2 py-2.5">
+                <div className="font-sans font-semibold text-xs uppercase text-[var(--pig-pink-dark)] mb-2 tracking-wide">
+                  2A. Ví dụ minh họa cụ thể
                 </div>
                 <div className="text-xs sm:text-[13px] leading-relaxed text-[var(--ink)]">
                   <MathText html={currentTab.example} />
@@ -337,9 +337,9 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
               </div>
             )}
             {currentTab.evidence && (
-              <div className="bg-[var(--surface-alt)]/50 border border-[var(--border)] p-4">
-                <div className="font-pixel text-[10px] text-[var(--pig-pink-dark)] mb-2">
-                  2B. DẪN CHỨNG & BENCHMARK THỰC TẾ
+              <div className="bg-[var(--surface-alt)]/40 border-l-2 border-[var(--pig-pink-dark)] pl-4 pr-2 py-2.5">
+                <div className="font-sans font-semibold text-xs uppercase text-[var(--pig-pink-dark)] mb-2 tracking-wide">
+                  2B. Dẫn chứng & Benchmark thực tế
                 </div>
                 <div className="text-xs sm:text-[13px] leading-relaxed text-[var(--ink)]">
                   <MathText html={currentTab.evidence} />
@@ -351,9 +351,9 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
 
         {/* 3. Cheat Sheet Table */}
         {currentTab.tableRows.length > 0 && (
-          <section className="border-t border-[var(--border)] pt-6 space-y-3">
-            <div className="font-pixel text-[10px] text-[var(--pig-pink-dark)] tracking-wide">
-              3. BẢNG TRA CỨU TẬN GỐC (CHEAT SHEET & BẪY PHỎNG VẤN)
+          <section className="border-t border-[var(--glass-border)] pt-6 space-y-3">
+            <div className="font-sans font-semibold text-xs uppercase text-[var(--pig-pink-dark)] tracking-wide">
+              3. Bảng tra cứu tận gốc (Cheat Sheet & Bẫy phỏng vấn)
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left border-collapse pixel-table">
@@ -384,9 +384,9 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
 
         {/* 4. Production Code Lab */}
         {currentTab.codeBlocks.length > 0 && (
-          <section className="border-t border-[var(--border)] pt-6 space-y-3">
-            <div className="font-pixel text-[10px] text-[var(--pig-pink-dark)] tracking-wide">
-              4. CODE LAB THỰC CHIẾN & OUTPUT MẪU
+          <section className="border-t border-[var(--glass-border)] pt-6 space-y-3">
+            <div className="font-sans font-semibold text-xs uppercase text-[var(--pig-pink-dark)] tracking-wide">
+              4. Code Lab thực chiến & Output mẫu
             </div>
             {currentTab.codeBlocks.map((cb, idx) => (
               <CodeBlock key={idx} code={cb.code} output={cb.output} index={idx} />
@@ -396,9 +396,9 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
 
         {/* 5. Interactive Mini Quiz */}
         {currentTab.quiz && (
-          <section className="border-t border-[var(--border)] pt-6 space-y-3">
-            <div className="font-pixel text-[10px] text-[var(--pig-pink-dark)] tracking-wide">
-              5. MINI QUIZ KIỂM TRA PHẢN XẠ
+          <section className="border-t border-[var(--glass-border)] pt-6 space-y-3">
+            <div className="font-sans font-semibold text-xs uppercase text-[var(--pig-pink-dark)] tracking-wide">
+              5. Mini Quiz kiểm tra phản xạ
             </div>
             {currentTab.quiz.prompt && (
               <p className="text-sm font-medium leading-relaxed text-[var(--ink)]">
@@ -410,7 +410,7 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
                 const chosenIdx = quizAnswerIdx[currentTab.id];
                 const isChosen = chosenIdx === idx;
                 let btnStyle =
-                  'bg-[var(--surface)] border-[var(--border)] text-[var(--ink)] hover:border-[var(--pig-pink)]';
+                  'bg-[var(--surface-alt)]/40 border-[var(--glass-border)] text-[var(--ink)] hover:border-[var(--pig-pink)]';
                 if (isChosen) {
                   btnStyle = opt.isCorrect
                     ? 'bg-[var(--mint)] border-[var(--border-strong)] text-[var(--ink)]'
@@ -431,11 +431,11 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
             </div>
 
             {quizAnswerIdx[currentTab.id] !== undefined && (
-              <div className="p-3.5 border border-[var(--border)] bg-[var(--butter)] text-[var(--ink)] text-xs sm:text-[13px] leading-relaxed">
-                <strong className="font-pixel text-[10px] block mb-1 text-[var(--pig-pink-dark)]">
+              <div className="p-3.5 border-l-2 border-[var(--pig-pink)] bg-[var(--butter)] text-[var(--ink)] text-xs sm:text-[13px] leading-relaxed">
+                <strong className="font-sans font-semibold text-xs block mb-1 text-[var(--pig-pink-dark)]">
                   {currentTab.quiz.options[quizAnswerIdx[currentTab.id]].isCorrect
-                    ? 'CHÍNH XÁC! HEO CON RẤT VUI!'
-                    : 'CHƯA CHÍNH XÁC! HEO CON BỊ DÍNH BẪY!'}
+                    ? '✓ Chính xác! Heo Con rất vui!'
+                    : '⚠️ Chưa chính xác! Dính bẫy rồi!'}
                 </strong>
                 <MathText
                   html={
@@ -449,55 +449,55 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
         )}
 
         {/* 6. Professor 30s Notebook */}
-        <section className="border-t border-[var(--border)] pt-6">
-          <ProfessorBox title="6. AI PROFESSOR • SỔ TAY 30 GIÂY" items={currentTab.notebook30s} />
+        <section className="border-t border-[var(--glass-border)] pt-6">
+          <ProfessorBox title="6. AI Professor • Sổ tay 30 giây" items={currentTab.notebook30s} />
         </section>
 
         {/* Transition Notice Banner */}
         {transitionNotice && (
-          <div className="border border-[var(--border-strong)] p-3 bg-[var(--mint)] text-[var(--ink)] font-pixel text-xs text-center">
+          <div className="p-3 bg-[var(--mint)] text-[var(--ink)] font-sans font-semibold text-xs text-center">
             {transitionNotice}
           </div>
         )}
 
         {/* Clean Bottom Progression Navigation Bar */}
-        <footer className="border-t border-[var(--border)] pt-6 flex flex-wrap items-center justify-between gap-3">
+        <footer className="border-t border-[var(--glass-border)] pt-6 flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             disabled={!hasPrev}
             onClick={() => handleNavigateAdjacent('prev')}
-            className={`border border-[var(--border-strong)] font-pixel text-[10px] px-4 py-2 transition-colors ${
+            className={`border border-[var(--glass-border)] font-sans font-semibold text-xs px-4 py-2 transition-colors ${
               hasPrev
                 ? 'bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--pig-pink)] cursor-pointer'
                 : 'opacity-40 cursor-not-allowed bg-[var(--surface)] text-[var(--ink-muted)]'
             }`}
           >
-            &lt; BÀI TRƯỚC
+            ← Bài trước
           </button>
 
           <button
             type="button"
             onClick={handleCompleteAndAdvance}
-            className={`border font-pixel text-[10px] px-5 py-2.5 cursor-pointer transition-colors ${
+            className={`border font-sans font-semibold text-xs px-5 py-2.5 cursor-pointer transition-colors ${
               isTabCompleted
                 ? 'border-[var(--border-strong)] bg-[var(--mint)] text-[var(--ink)]'
-                : 'border-[var(--pig-pink)] bg-[var(--pig-pink)] text-[#33202A]'
+                : 'border-[var(--pig-pink)] bg-[var(--pig-pink)] text-[#1F1924]'
             }`}
           >
-            {isTabCompleted ? 'ĐÃ HOÀN THÀNH ✓ (BẤM ĐỂ BỎ)' : 'HOÀN THÀNH & CHUYỂN TIẾP (+100 XP)'}
+            {isTabCompleted ? 'Đã hoàn thành ✓ (Bấm để bỏ)' : 'Hoàn thành & Chuyển tiếp (+100 XP)'}
           </button>
 
           <button
             type="button"
             disabled={!hasNext}
             onClick={() => handleNavigateAdjacent('next')}
-            className={`border border-[var(--border-strong)] font-pixel text-[10px] px-4 py-2 transition-colors ${
+            className={`border border-[var(--glass-border)] font-sans font-semibold text-xs px-4 py-2 transition-colors ${
               hasNext
                 ? 'bg-[var(--butter)] text-[var(--ink)] hover:border-[var(--pig-pink)] cursor-pointer'
                 : 'opacity-40 cursor-not-allowed bg-[var(--surface)] text-[var(--ink-muted)]'
             }`}
           >
-            BÀI TIẾP THEO &gt;
+            Bài tiếp theo →
           </button>
         </footer>
       </article>
